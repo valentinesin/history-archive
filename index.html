@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>战争档案馆 | War Archive</title>
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/timeline.css">
+  <link rel="stylesheet" href="css/map.css">
+  <link rel="stylesheet" href="css/compare.css">
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="site-header">
+    <div class="header-inner">
+      <h1 class="site-title"><a href="/">⚔ 战争档案馆</a></h1>
+      <p class="site-subtitle">War Archive · 以史为鉴</p>
+      <nav class="main-nav">
+        <ul>
+          <li><a href="#campaigns" class="nav-link active">战役库</a></li>
+          <li><a href="#compare" class="nav-link">双方对比</a></li>
+          <li><a href="#timeline" class="nav-link">时间轴</a></li>
+          <li><a href="#map" class="nav-link">态势地图</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main>
+    <!-- 英雄区域 -->
+    <section class="hero" id="hero">
+      <div class="hero-content">
+        <h2>战争，是人类历史最残酷也最深刻的篇章</h2>
+        <p>在这里，我们不只是讲述胜利与失败<br>
+        而是还原每一场战争的完整面貌——<br>
+        经济基础、军事部署、政治博弈、战略决策</p>
+        <p class="hero-quote">"兵者，国之大事，死生之地，存亡之道，不可不察也。"<br><small>——《孙子兵法·始计篇》</small></p>
+      </div>
+    </section>
+
+    <!-- 战役选择区 -->
+    <section class="section campaign-selector" id="campaigns">
+      <div class="section-header">
+        <h2>战役库 <small>Campaign Studies</small></h2>
+        <p class="section-desc">精选深度战例，逐阶段还原战争全貌</p>
+      </div>
+      <div class="campaign-grid">
+        <article class="campaign-card" data-campaign="chishui">
+          <div class="card-banner" style="background: linear-gradient(135deg, #8b1a1a 0%, #c0392b 40%, #2c1810 100%);">
+            <span class="card-era">中国革命战争</span>
+          </div>
+          <div class="card-body">
+            <h3>四渡赤水</h3>
+            <p class="card-subtitle">1935年1月19日 — 3月22日</p>
+            <p class="card-brief">中央红军长征中的关键战役，毛泽东军事生涯的"得意之笔"。以3万疲惫之师，在40万国民党军的围堵中穿插自如，跳出了包围圈。</p>
+            <div class="card-tags">
+              <span class="tag tag-red">红军</span>
+              <span class="tag tag-blue">国民党军</span>
+              <span class="tag">运动战</span>
+              <span class="tag">反围剿</span>
+            </div>
+            <button class="btn btn-primary load-campaign" data-campaign="chishui">查看详情 →</button>
+          </div>
+        </article>
+
+        <article class="campaign-card" data-campaign="stalingrad">
+          <div class="card-banner" style="background: linear-gradient(135deg, #2a2a2a 0%, #4a4a4a 50%, #1a1a2e 100%);">
+            <span class="card-era">第二次世界大战 · 苏德战场</span>
+          </div>
+          <div class="card-body">
+            <h3>天王星计划</h3>
+            <p class="card-subtitle">Операция «Уран» · 1942年11月19日 — 11月23日</p>
+            <p class="card-brief">斯大林格勒战役的战略反攻阶段。苏军以百万兵力发起钳形攻势，击溃罗马尼亚集团军，合围德军第6集团军，成为二战的根本转折点。</p>
+            <div class="card-tags">
+              <span class="tag tag-red">苏军</span>
+              <span class="tag tag-gray">德军</span>
+              <span class="tag">钳形攻势</span>
+              <span class="tag">合围战</span>
+              <span class="tag">战略转折</span>
+            </div>
+            <button class="btn btn-primary load-campaign" data-campaign="stalingrad">查看详情 →</button>
+          </div>
+        </article>
+
+        <article class="campaign-card card-placeholder">
+          <div class="card-banner placeholder-bg">
+            <span class="card-era">更多战例 · 待续</span>
+          </div>
+          <div class="card-body">
+            <h3>更多战役即将加入</h3>
+            <p class="card-brief">我们正在整理更多战役的详细资料，力求每一篇都达到史学专业水准。</p>
+            <ul class="future-list">
+              <li>淮海战役（1948–1949）</li>
+              <li>诺曼底登陆（1944）</li>
+              <li>坎尼会战（公元前216年）</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 战役详情面板（动态加载） -->
+    <section class="section campaign-detail" id="campaign-detail" style="display:none;">
+      <div class="detail-container">
+        <button class="btn-back" id="btn-back">← 返回战役库</button>
+        <div id="detail-content"></div>
+      </div>
+    </section>
+
+    <!-- 态势地图 -->
+    <section class="section map-section" id="map">
+      <div class="section-header">
+        <h2>态势地图 <small>Situational Map</small></h2>
+        <p class="section-desc">交互式战役推演沙盘·每一阶段的地理与兵力变化</p>
+      </div>
+      <div class="map-container">
+        <div class="map-toolbar">
+          <div class="map-phase-controls" id="map-phase-controls">
+            <!-- JS动态生成阶段按钮 -->
+          </div>
+          <div class="map-legend" id="map-legend">
+            <!-- JS动态生成图例 -->
+          </div>
+        </div>
+        <div class="map-canvas-wrapper">
+          <div id="map-canvas">
+            <!-- SVG 地图由JS渲染 -->
+          </div>
+          <div class="map-info-panel" id="map-info-panel">
+            <h4 id="map-phase-title">选择阶段查看态势</h4>
+            <p id="map-phase-desc">点击上方阶段按钮，查看每步战役的地理变化</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 双方对比 -->
+    <section class="section compare-section" id="compare">
+      <div class="section-header">
+        <h2>双方对比 <small>Order of Battle</small></h2>
+        <p class="section-desc">经济·军事·政治·指挥 · 多维度实力分析</p>
+      </div>
+      <div class="compare-tabs">
+        <button class="tab-btn active" data-tab="military">军事力量</button>
+        <button class="tab-btn" data-tab="economy">经济后勤</button>
+        <button class="tab-btn" data-tab="command">指挥与决策</button>
+        <button class="tab-btn" data-tab="political">政治态势</button>
+      </div>
+      <div class="compare-view" id="compare-view">
+        <!-- JS动态渲染 -->
+      </div>
+    </section>
+
+    <!-- 时间轴 -->
+    <section class="section timeline-section" id="timeline">
+      <div class="section-header">
+        <h2>战役时间轴 <small>Timeline of Events</small></h2>
+        <p class="section-desc">按日/按阶段梳理战役全过程</p>
+      </div>
+      <div class="timeline-container" id="timeline-container">
+        <!-- JS动态渲染 -->
+      </div>
+    </section>
+
+    <!-- 参考来源 -->
+    <section class="section references" id="references">
+      <div class="section-header">
+        <h2>参考来源 <small>References</small></h2>
+      </div>
+      <div class="ref-list" id="ref-list">
+        <!-- 动态生成 -->
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部 -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>战争档案馆 · War Archive</p>
+      <p class="footer-note">内容依据权威史学研究整理，如有疏漏欢迎指正。</p>
+      <p class="footer-note">本站为历史研究学习用途，所有地图为示意性质，不构成边界主张。</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
