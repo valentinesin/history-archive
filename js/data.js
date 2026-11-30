@@ -275,6 +275,86 @@ const WAR_DATA = {
       { date: '1935-04-02', title: '威逼贵阳', description: '前锋逼近贵阳，调出滇军，实现战略目的', type: 'milestone' }
     ],
 
+    // ---------- 地图坐标数据 ----------
+    mapConfig: {
+      width: 700, height: 500,
+      terrain: [
+        { x: 26, y: 8, label: '四川' },
+        { x: 10, y: 42, label: '云南' },
+        { x: 55, y: 80, label: '贵州' }
+      ],
+      cities: [
+        { id: 'zunyi', name: '遵义', x: 50, y: 68, type: 'capital' },
+        { id: 'tucheng', name: '土城', x: 40, y: 38, type: 'city' },
+        { id: 'zhaxi', name: '扎西', x: 22, y: 30, type: 'city' },
+        { id: 'loushan', name: '娄山关', x: 47, y: 60, type: 'fortress' },
+        { id: 'maotai', name: '茅台', x: 32, y: 55, type: 'crossing' },
+        { id: 'taiping', name: '太平渡', x: 31, y: 44, type: 'crossing' },
+        { id: 'wujiang', name: '乌江渡', x: 56, y: 77, type: 'crossing' },
+        { id: 'guiyang', name: '贵阳', x: 50, y: 92, type: 'city' }
+      ],
+      rivers: [
+        { id: 'chishui', name: '赤水河', path: 'M 60,15 Q 50,30 40,40 Q 30,50 32,60 Q 35,65 40,72', labelX: 38, labelY: 48 },
+        { id: 'wujiang', name: '乌江', path: 'M 65,72 Q 58,78 52,82 Q 48,85 50,92', labelX: 55, labelY: 82 },
+        { id: 'yangtze', name: '长江', path: 'M 0,10 Q 50,5 100,10', labelX: 80, labelY: 6 }
+      ],
+      phases: {
+        prelude: {
+          label: '战前态势',
+          description: '遵义会议后红军在黔北被40万国民党军合围',
+          units: [
+            { x: 50, y: 68, rx: 5, ry: 3.5, color: '#b8483c', opacity: 0.5, label: '红军' },
+            { x: 72, y: 65, rx: 10, ry: 8, color: '#3a5a7a', opacity: 0.25, label: '国民党军' }
+          ],
+          arrows: [
+            { path: 'M 50,62 Q 50,40 50,20', color: '#b8483c', thick: false, dashed: true, label: '意图北渡' }
+          ]
+        },
+        first: {
+          label: '一渡 → 扎西',
+          description: '土城之战失利（1.28），红军西渡赤水（1.29）进入扎西',
+          units: [
+            { x: 22, y: 30, rx: 4, ry: 3, color: '#b8483c', opacity: 0.5, label: '红军' }
+          ],
+          arrows: [
+            { path: 'M 50,68 Q 48,50 42,40 Q 38,35 22,30', color: '#b8483c', thick: true, label: '①一渡' }
+          ]
+        },
+        second: {
+          label: '二渡 → 遵义',
+          description: '红军回师东进（2.18-21），娄山关大捷（2.25），再占遵义（2.28）',
+          units: [
+            { x: 50, y: 68, rx: 4.5, ry: 3, color: '#b8483c', opacity: 0.5, label: '红军' }
+          ],
+          arrows: [
+            { path: 'M 22,30 Q 30,38 35,44 Q 40,50 50,68', color: '#b8483c', thick: true, label: '②二渡' }
+          ]
+        },
+        third: {
+          label: '三渡 → 茅台',
+          description: '红军在茅台三渡赤水（3.16-17），佯动惑敌',
+          units: [
+            { x: 32, y: 55, rx: 4, ry: 2.5, color: '#b8483c', opacity: 0.4, label: '红军' }
+          ],
+          arrows: [
+            { path: 'M 50,68 Q 42,60 35,56', color: '#b8483c', thick: true, label: '③三渡' },
+            { path: 'M 32,52 Q 25,40 20,30', color: '#b8483c', thick: false, dashed: true, label: '佯动' }
+          ]
+        },
+        fourth: {
+          label: '四渡 → 乌江',
+          description: '红军秘密四渡赤水（3.20-22），南渡乌江（3.29-31），跳出包围圈',
+          units: [
+            { x: 52, y: 78, rx: 4, ry: 2.5, color: '#b8483c', opacity: 0.5, label: '红军' }
+          ],
+          arrows: [
+            { path: 'M 32,55 Q 38,60 45,66 Q 50,70 52,78', color: '#b8483c', thick: true, label: '④四渡' },
+            { path: 'M 52,80 Q 52,86 50,92', color: '#b8483c', thick: false, dashed: true, label: '威逼贵阳' }
+          ]
+        }
+      }
+    },
+
     // ---------- 参考来源 ----------
     references: [
       '《中国工农红军长征史》，军事科学院军事历史研究部，军事科学出版社',
@@ -487,6 +567,75 @@ const WAR_DATA = {
       { date: '1943-01-31', title: '保卢斯投降', description: '希特勒晋升保卢斯为元帅（暗示自杀），保卢斯未自杀而投降', type: 'milestone' },
       { date: '1943-02-02', title: '战役结束', description: '北部集群投降，斯大林格勒战役结束，轴心国损失约150万人', type: 'milestone' }
     ],
+
+    mapConfig: {
+      width: 700, height: 550,
+      terrain: [
+        { x: 50, y: 5, label: '苏德战场 · 斯大林格勒地域' },
+        { x: 28, y: 30, label: '草原地带' },
+        { x: 20, y: 75, label: '卡尔梅克草原' }
+      ],
+      cities: [
+        { id: 'stalingrad', name: '斯大林格勒', x: 82, y: 46, type: 'capital' },
+        { id: 'kalach', name: '卡拉奇', x: 48, y: 54, type: 'city' },
+        { id: 'seraf', name: '谢拉菲莫维奇', x: 20, y: 20, type: 'city' },
+        { id: 'klets', name: '克列茨卡亚', x: 33, y: 26, type: 'city' },
+        { id: 'shar', name: '沙尔平斯基地', x: 55, y: 75, type: 'city' }
+      ],
+      rivers: [
+        { id: 'volga', name: '伏尔加河', path: 'M 88,8 Q 91,30 88,50 Q 86,70 88,90 Q 90,95 88,100', labelX: 92, labelY: 50 },
+        { id: 'don', name: '顿河', path: 'M 28,10 Q 25,25 32,35 Q 40,45 46,50 Q 40,58 28,65 Q 20,75 15,85', labelX: 16, labelY: 38 },
+        { id: 'chir', name: '奇尔河', path: 'M 14,38 Q 25,42 35,46 Q 46,50 50,58', labelX: 26, labelY: 45 }
+      ],
+      phases: {
+        background: {
+          label: '战前态势（至11.18）',
+          description: '德军主力被牵制在斯大林格勒市区，两翼由罗马尼亚军防守',
+          units: [
+            { x: 82, y: 46, rx: 5, ry: 4, color: '#6a6a6a', opacity: 0.5, label: '第6集团军' },
+            { x: 35, y: 30, rx: 6, ry: 3, color: '#4a6a7a', opacity: 0.35, label: '罗第3集' },
+            { x: 58, y: 78, rx: 5.5, ry: 3, color: '#4a6a7a', opacity: 0.35, label: '罗第4集' },
+            { x: 22, y: 34, rx: 4.5, ry: 3.5, color: '#b8483c', opacity: 0.25, label: '西南方面军' },
+            { x: 34, y: 42, rx: 4, ry: 3, color: '#b8483c', opacity: 0.2, label: '顿河方面军' },
+            { x: 65, y: 68, rx: 5, ry: 3.5, color: '#b8483c', opacity: 0.25, label: '斯大林格勒方面军' }
+          ]
+        },
+        north: {
+          label: '11.19 北翼突破',
+          description: '西南方面军突破罗马尼亚第3集团军防线，坦克部队向卡拉奇推进',
+          units: [
+            { x: 82, y: 46, rx: 4.5, ry: 3.5, color: '#6a6a6a', opacity: 0.4, label: '第6集团军' },
+            { x: 35, y: 30, rx: 5, ry: 3, color: '#5a5a5a', opacity: 0.3, label: '罗3集(崩溃)' }
+          ],
+          arrows: [
+            { path: 'M 22,34 Q 30,40 38,48', color: '#b8483c', thick: true, label: '北线进攻' },
+            { path: 'M 55,50 Q 48,48 42,46', color: '#6a6a6a', thick: false, dashed: true, label: '48装甲军(迟缓)' }
+          ]
+        },
+        south: {
+          label: '11.20 南翼突破',
+          description: '斯大林格勒方面军突破罗马尼亚第4集团军防线，北上合围',
+          units: [
+            { x: 82, y: 46, rx: 4.5, ry: 3.5, color: '#6a6a6a', opacity: 0.4, label: '第6集团军' },
+            { x: 58, y: 78, rx: 4, ry: 2.5, color: '#5a5a5a', opacity: 0.3, label: '罗4集(崩溃)' }
+          ],
+          arrows: [
+            { path: 'M 60,70 Q 55,62 50,56', color: '#b8483c', thick: true, label: '南线进攻' }
+          ]
+        },
+        encircle: {
+          label: '11.23 合围完成',
+          description: '南北两军于卡拉奇会师，合围德军第6集团军约30万人',
+          units: [
+            { x: 65, y: 48, rx: 8, ry: 7, color: '#6a6a6a', opacity: 0.3, label: '被围德军~30万' }
+          ],
+          arrows: [
+            { path: 'M 25,36 Q 35,45 46,52', color: '#b8483c', thick: true },
+            { path: 'M 60,70 Q 52,60 48,54', color: '#b8483c', thick: true }
+          ]
+        }
+      }
+    },
 
     references: [
       'David M. Glantz & Jonathan M. House, "Stalingrad: The Fateful Siege, 1942-1943"',
@@ -760,7 +909,7 @@ const WAR_DATA = {
     ],
 
     // ---------- 关联战争 ----------
-    wars: ['poyang', 'jingnan'],
+    wars: [], // 待添加：'poyang'（鄱阳湖之战）、'jingnan'（靖难之役）
 
     // ---------- 参考来源 ----------
     references: [

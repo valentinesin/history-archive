@@ -168,10 +168,65 @@ const HistoryApp = {
     h += `</div>`;
     container.innerHTML = h;
 
+    // ===== 事件绑定 =====
+    // 返回按钮
     document.getElementById('back-btn').addEventListener('click', e => {
       e.preventDefault();
       this.showView(this.currentView === 'detail' ? 'home' : this.currentView);
     });
+
+    // 对比 tab 切换（战争详情）
+    const cTabs = container.querySelectorAll('#ctabs button');
+    if (cTabs.length) {
+      cTabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+          cTabs.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const pane = document.getElementById('cpane');
+          if (pane) pane.innerHTML = this.renderCompareTab(data, btn.dataset.tab);
+        });
+      });
+    }
+
+    // 朝代大事记 tab 切换
+    const eTabs = container.querySelectorAll('#evtabs button');
+    if (eTabs.length) {
+      eTabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+          eTabs.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          container.querySelectorAll('.evlist').forEach(el => {
+            el.style.display = el.dataset.cat === btn.dataset.cat ? 'flex' : 'none';
+          });
+        });
+      });
+    }
+
+    // 关联战争卡片绑定
+    this.bindCards();
+
+    // 地图阶段切换
+    const mapContainer = document.getElementById('map-container');
+    if (mapContainer) {
+      const campaignId = mapContainer.dataset.campaign;
+      const campaign = WAR_DATA[campaignId];
+      mapContainer.querySelectorAll('.map-phase-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const phaseId = btn.dataset.phase;
+          // 重新绘制地图
+          const html = this.renderWarMap(campaign, phaseId);
+          // 替换 map-container 内容但保留容器自身
+          mapContainer.innerHTML = html;
+          // 重新绑定按钮
+          mapContainer.querySelectorAll('.map-phase-btn').forEach(b => {
+            b.addEventListener('click', () => {
+              const newPhase = b.dataset.phase;
+              mapContainer.innerHTML = this.renderWarMap(campaign, newPhase);
+            });
+          });
+        });
+      });
+    }
   },
 
   /* ===== 朝代详情 ===== */
@@ -293,6 +348,115 @@ const HistoryApp = {
     return h;
   },
 
+  /* ===== 地图引擎（基于坐标数据自动绘制 SVG）===== */
+  renderWarMap(data, activePhaseId) {
+    const cfg = data.mapConfig;
+    if (!cfg || !cfg.cities) return '';
+
+    const W = cfg.width || 700, H = cfg.height || 500;
+    const pad = 40; // padding
+    const scaleX = (W - 2 * pad) / 100;
+    const scaleY = (H - 2 * pad) / 100;
+    const tx = x => pad + x * scaleX;
+    const ty = y => pad + y * scaleY;
+
+    // 获取当前激活的阶段（默认第一个）
+    const phaseKeys = Object.keys(cfg.phases || {});
+    const activePhase = activePhaseId || (phaseKeys.length ? phaseKeys[0] : null);
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:var(--bg-elevated);border-radius:var(--radius);margin-bottom:1rem;">
+      <defs>
+        <marker id="ar-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+          <polygon points="0 0,10 3.5,0 7" fill="#b8483c"/>
+        </marker>
+        <marker id="ar-blue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+          <polygon points="0 0,10 3.5,0 7" fill="#4a7a95"/>
+        </marker>
+      </defs>`;
+
+    // 河流
+    if (cfg.rivers) {
+      cfg.rivers.forEach(r => {
+        svg += `<path d="${r.path}" fill="none" stroke="#3a6a7a" stroke-width="2" opacity="0.6"/>`;
+        if (r.name) {
+          svg += `<text x="${tx(r.labelX || 50)}" y="${ty(r.labelY || 50)}" fill="#4a7a95" font-size="9" font-style="italic" font-family="sans-serif">${r.name}</text>`;
+        }
+      });
+    }
+
+    // 城市
+    cfg.cities.forEach(c => {
+      const rx = tx(c.x), ry = ty(c.y);
+      svg += `<circle cx="${rx}" cy="${ry}" r="${c.type === 'capital' ? 4 : 3}" fill="#e8ddd0" stroke="#8a7a6a" stroke-width="1"/>`;
+      svg += `<text x="${rx}" y="${ry - 8}" text-anchor="middle" fill="#e8ddd0" font-size="${c.type === 'capital' ? 10 : 8}" font-weight="600" font-family="sans-serif">${c.name}</text>`;
+    });
+
+    // 地形标注
+    if (cfg.terrain) {
+      cfg.terrain.forEach(t => {
+        svg += `<text x="${tx(t.x || 50)}" y="${ty(t.y || 50)}" fill="#5a5a4a" font-size="11" font-family="sans-serif" opacity="0.4">${t.label}</text>`;
+      });
+    }
+
+    // 当前阶段的军队和箭头
+    if (activePhase && cfg.phases[activePhase]) {
+      const phase = cfg.phases[activePhase];
+      if (phase.arrows) {
+        phase.arrows.forEach(a => {
+          svg += `<path d="${a.path}" fill="none" stroke="${a.color}" stroke-width="${a.thick ? 3 : 2}" stroke-dasharray="${a.dashed ? '6,3' : 'none'}" marker-end="${a.color === '#b8483c' ? 'url(#ar-red)' : 'url(#ar-blue)'}" opacity="0.8"/>`;
+          if (a.label) {
+            const mid = this.midPoint(a.path);
+            svg += `<text x="${mid.x}" y="${mid.y}" fill="${a.color}" font-size="9" font-weight="600" font-family="sans-serif">${a.label}</text>`;
+          }
+        });
+      }
+      if (phase.units) {
+        phase.units.forEach(u => {
+          svg += `<ellipse cx="${tx(u.x)}" cy="${ty(u.y)}" rx="${u.rx * scaleX}" ry="${u.ry * scaleY}" fill="${u.color}" opacity="${u.opacity || 0.5}"/>`;
+          svg += `<text x="${tx(u.x)}" y="${ty(u.y) + 3}" text-anchor="middle" fill="#fff" font-size="8" font-weight="600" font-family="sans-serif">${u.label}</text>`;
+        });
+      }
+    }
+
+    // 阶段切换按钮（显示在地图上方）
+    let controls = '';
+    if (phaseKeys.length > 1) {
+      controls = `<div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-bottom:0.5rem;">`;
+      phaseKeys.forEach((pk) => {
+        const label = (cfg.phases[pk] && cfg.phases[pk].label) || pk;
+        const isActive = pk === activePhase;
+        controls += `<button class="map-phase-btn" data-phase="${pk}" style="padding:0.25rem 0.6rem;font-size:0.75rem;background:${isActive ? 'var(--accent-gold)' : 'rgba(255,255,255,0.08)'};color:${isActive ? '#1a1814' : 'var(--text-muted)'};border:none;border-radius:3px;cursor:pointer;font-family:sans-serif;transition:all 0.2s;">${label}</button>`;
+      });
+      controls += `</div>`;
+    }
+
+    svg += `<text x="${W - 10}" y="${H - 10}" text-anchor="end" fill="#5a5a4a" font-size="8" font-style="italic" font-family="sans-serif">示意 · 非精确比例</text>`;
+    svg += `</svg>`;
+
+    // 地图信息面板
+    let info = '';
+    if (activePhase && cfg.phases[activePhase]) {
+      const p = cfg.phases[activePhase];
+      info = `<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:0.8rem;margin-bottom:1rem;">
+        <div style="font-size:0.85rem;font-weight:700;color:var(--accent-gold);">${p.label}</div>
+        <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:0.2rem;">${p.description}</div>
+      </div>`;
+    }
+
+    return `<div id="map-container" data-campaign="${data.id}">${controls}${info}${svg}</div>`;
+  },
+
+  /* 获取 SVG path 的大致中点 */
+  midPoint(path) {
+    const nums = path.match(/[\d.]+/g);
+    if (nums && nums.length >= 4) {
+      const xs = parseFloat(nums[0]), ys = parseFloat(nums[1]);
+      const xe = parseFloat(nums[nums.length - 2]), ye = parseFloat(nums[nums.length - 1]);
+      return { x: (xs + xe) / 2, y: (ys + ye) / 2 - 10 };
+    }
+    return { x: 350, y: 250 };
+  },
+
   /* ===== 战争详情 ===== */
   renderWarDetail(data) {
     let h = '';
@@ -314,6 +478,12 @@ const HistoryApp = {
     // 战役阶段
     if (data.phases && data.phases.length) {
       h += `<div class="section-label"><h2>战役阶段<small>PHASES</small></h2></div>`;
+
+      // 如果有地图配置，渲染地图
+      if (data.mapConfig) {
+        h += this.renderWarMap(data);
+      }
+
       data.phases.forEach((p, i) => {
         const colors = ['#c9a84c', '#d35400', '#b8483c', '#2980b9', '#27ae60', '#8e44ad'];
         h += `<div class="war-phase" style="border-left-color:${colors[i % colors.length]}">
