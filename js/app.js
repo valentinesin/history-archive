@@ -1,535 +1,265 @@
 /**
- * 历史档案馆 · 主渲染引擎
+ * 历史档案馆 · 统一渲染引擎 v5
  *
- * 通用模板，朝代和战争统一由数据驱动渲染。
- * 数据来源：data.js (WAR_DATA)
+ * 数据源: window.DB (data.js)
+ * 实体类型: war | person | tech | topic | dynasty
+ * 关系系统: 自动从 relations 字段建立双向索引
+ *
+ * 渲染流程:
+ *   init() → buildIndex() → show('home')
  */
-const HistoryApp = {
-  currentView: 'home',
-  currentId: null,
+const App = {
+  db: {},
 
   init() {
+    this.db = typeof DB !== 'undefined' ? DB : {};
+    this.buildIndex();
     this.bindNav();
-    this.showView('home');
+    this.show('home');
+    document.getElementById('loader')?.classList.add('hidden');
   },
 
-  /* ===== 导航 ===== */
-  bindNav() {
-    document.querySelectorAll('#topbar-nav a').forEach(a => {
-      a.addEventListener('click', e => {
-        e.preventDefault();
-        document.querySelectorAll('#topbar-nav a').forEach(x => x.classList.remove('active'));
-        a.classList.add('active');
-        this.showView(a.dataset.view);
+  /* ===== 关系索引 ===== */
+  idx: {},
+  buildIndex() {
+    this.idx = {};
+    Object.values(this.db).forEach(e => {
+      this.idx[e.id] = { type: e.type, rels: [] };
+      const rels = e.relations || {};
+      Object.values(rels).forEach(ids => {
+        if (Array.isArray(ids)) ids.forEach(id => {
+          if (this.db[id]) this.idx[e.id].rels.push(id);
+        });
+      });
+    });
+    // 反向关系
+    Object.entries(this.idx).forEach(([id, info]) => {
+      info.rels.forEach(rid => {
+        if (!this.idx[rid]) return;
+        if (!this.idx[rid].rels.includes(id)) this.idx[rid].rels.push(id);
       });
     });
   },
 
-  showView(view, id) {
-    this.currentView = view;
-    this.currentId = id || null;
-    const container = document.getElementById('main-content');
-    container.style.opacity = '0';
+  getRel(id) {
+    const info = this.idx[id];
+    return info ? info.rels.map(rid => this.db[rid]).filter(Boolean).slice(0, 15) : [];
+  },
 
+  /* ===== 导航 ===== */
+  bindNav() {
+    document.querySelectorAll('#nav a').forEach(a => {
+      a.addEventListener('click', () => {
+        document.querySelectorAll('#nav a').forEach(x => x.classList.remove('active'));
+        a.classList.add('active');
+        this.show(a.dataset.view);
+      });
+    });
+  },
+
+  show(view, id) {
+    const el = document.getElementById('main');
+    el.style.opacity = '0';
     setTimeout(() => {
-      if (view === 'home') this.renderHome(container);
-      else if (view === 'dynasties') this.renderDynastyList(container);
-      else if (view === 'wars') this.renderWarList(container);
-      else if (view === 'detail') this.renderDetail(container, id);
-      container.style.opacity = '1';
-      container.style.transition = 'opacity 0.25s ease';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 150);
+      if (view === 'home') this.home(el);
+      else if (view === 'wars') this.list(el, 'war', '战役库');
+      else if (view === 'people') this.list(el, 'person', '人物');
+      else if (view === 'tech') this.list(el, 'tech', '技术装备');
+      else if (view === 'topics') this.list(el, 'topic', '专题');
+      else if (view === 'entity' && id) this.entity(el, id);
+      el.style.opacity = '1';
+      el.style.transition = 'opacity.25s';
+      window.scrollTo({ top: 0 });
+    }, 100);
   },
 
   /* ===== 首页 ===== */
-  renderHome(container) {
-    const dynasties = Object.values(WAR_DATA).filter(d => d.type === 'dynasty');
-    const wars = Object.values(WAR_DATA).filter(d => d.type === 'war');
+  home(el) {
+    const wars = Object.values(this.db).filter(e => e.type === 'war');
+    const people = Object.values(this.db).filter(e => e.type === 'person');
+    const techs = Object.values(this.db).filter(e => e.type === 'tech');
+    const topics = Object.values(this.db).filter(e => e.type === 'topic');
+    const dynasties = Object.values(this.db).filter(e => e.type === 'dynasty');
 
-    let h = `
-      <section class="hero">
-        <h1>历史档案馆<small>ARCHIVES OF HISTORY</small></h1>
-        <p>以严谨的史学态度，还原每一个时代的全貌。<br>
-        从经济基础到军事博弈，从政治制度到文化科技，<br>
-        不只讲述发生了什么，更追问为什么发生。</p>
-      </section>`;
+    let h = `<section class="hero">
+      <h1>历史档案馆</h1>
+      <div class="hs">ARCHIVE OF HISTORY</div>
+      <p class="hd">以严谨的史学态度构建历史知识图谱<br>不只记录发生了什么，更追问为什么发生</p>
+    </section>`;
 
-    // 朝代数
+    // 全部入口
+    h += `<div class="cat-nav">`;
+    if (dynasties.length) h += `<span class="cat-btn" onclick="App.show('entity','${dynasties[0].id}')">🏛 朝代</span>`;
+    h += `<span class="cat-btn" onclick="App.show('wars')">⚔ 战役 (${wars.length})</span>`;
+    h += `<span class="cat-btn" onclick="App.show('people')">🧑 人物 (${people.length})</span>`;
+    h += `<span class="cat-btn" onclick="App.show('tech')">🔧 技术 (${techs.length})</span>`;
+    if (topics.length) h += `<span class="cat-btn" onclick="App.show('topics')">📋 专题 (${topics.length})</span>`;
+    h += `</div>`;
+
     if (dynasties.length) {
-      h += `<div class="section-label"><h2>朝代<small>DYNASTIES</small></h2></div><div class="card-grid cols-${Math.min(dynasties.length, 3)}">`;
-      dynasties.forEach(d => {
-        h += this.cardHTML(d);
-      });
-      h += '</div>';
+      h += `<div class="sec-t"><h2>🏛 朝代</h2></div><div class="cg c2">`;
+      dynasties.forEach(d => h += this.card(d));
+      h += `</div>`;
     }
 
-    // 战争
-    if (wars.length) {
-      h += `<div class="section-label"><h2>战争<small>WARS &amp; CAMPAIGNS</small></h2></div><div class="card-grid cols-${Math.min(wars.length, 3)}">`;
-      wars.forEach(w => {
-        h += this.cardHTML(w);
-      });
-      h += '</div>';
+    h += `<div class="sec-t"><h2>⚔ 战役</h2><span class="st-sub">${wars.length} 场</span><span class="sec-more" onclick="App.show('wars')">全部 →</span></div>
+      <div class="cg c3">`;
+    wars.slice(0, 6).forEach(w => h += this.card(w));
+    h += `</div>`;
+
+    if (people.length) {
+      h += `<div class="sec-t"><h2>🧑 人物</h2><span class="st-sub">${people.length} 位</span><span class="sec-more" onclick="App.show('people')">全部 →</span></div>
+        <div class="cg c4">`;
+      people.slice(0, 8).forEach(p => h += this.card(p));
+      h += `</div>`;
     }
 
-    container.innerHTML = h;
+    if (techs.length) {
+      h += `<div class="sec-t"><h2>🔧 技术装备</h2><span class="st-sub">${techs.length} 项</span><span class="sec-more" onclick="App.show('tech')">全部 →</span></div>
+        <div class="cg c4">`;
+      techs.slice(0, 8).forEach(t => h += this.card(t));
+      h += `</div>`;
+    }
+
+    el.innerHTML = h;
     this.bindCards();
   },
 
-  /* ===== 朝代列表 ===== */
-  renderDynastyList(container) {
-    const dynasties = Object.values(WAR_DATA).filter(d => d.type === 'dynasty');
-    let h = `<div class="section-label"><h2>朝代<small>DYNASTIES</small></h2></div>
-      <p style="color:var(--text-muted);margin-bottom:1.5rem;font-size:0.85rem;">点击朝代查看完整通史</p>
-      <div class="card-grid cols-${Math.min(dynasties.length, 3)}">`;
-    dynasties.forEach(d => { h += this.cardHTML(d); });
-    h += '</div>';
-    container.innerHTML = h;
+  /* ===== 列表 ===== */
+  list(el, type, title) {
+    const items = Object.values(this.db).filter(e => e.type === type);
+    let h = `<div class="sec-t"><h2>${title}</h2><span class="st-sub">${items.length} 项</span></div>
+      <div class="cg ${type === 'war' ? 'c3' : 'c4'}">`;
+    items.forEach(item => h += this.card(item));
+    h += `</div>`;
+    el.innerHTML = h;
     this.bindCards();
   },
 
-  /* ===== 战争列表 ===== */
-  renderWarList(container) {
-    const wars = Object.values(WAR_DATA).filter(d => d.type === 'war');
-    let h = `<div class="section-label"><h2>战争<small>WARS &amp; CAMPAIGNS</small></h2></div>
-      <p style="color:var(--text-muted);margin-bottom:1.5rem;font-size:0.85rem;">点击战争查看深度分析</p>
-      <div class="card-grid cols-${Math.min(wars.length, 3)}">`;
-    wars.forEach(w => { h += this.cardHTML(w); });
-    h += '</div>';
-    container.innerHTML = h;
-    this.bindCards();
-  },
+  /* ===== 卡片 ===== */
+  card(e) {
+    const colors = { war:'linear-gradient(135deg,#2a1a1a,#4a2a2a)', person:'linear-gradient(135deg,#1a1a2a,#2a2a4a)', tech:'linear-gradient(135deg,#1a2a1a,#2a4a2a)', topic:'linear-gradient(135deg,#2a2a1a,#4a4a2a)', dynasty:'linear-gradient(135deg,#2a1a10,#4a2a18)' };
+    const labels = { war:'战役', person:'人物', tech:'装备', topic:'专题', dynasty:'朝代' };
+    let sub = '';
+    if (e.type === 'war') sub = `${e.era||''} · ${e.dateRange||''}`;
+    else if (e.type === 'person') sub = `${e.lifetime||''} · ${e.role||''}`;
+    else if (e.type === 'tech') sub = `${e.category||''}`;
+    else if (e.type === 'dynasty') sub = e.dateRange||'';
 
-  /* ===== 卡片 HTML ===== */
-  cardHTML(entry) {
-    const isDynasty = entry.type === 'dynasty';
-    const colors = {
-      ming: 'linear-gradient(135deg, #2d1810, #4a2818, #8b4513)',
-      chishui: 'linear-gradient(135deg, #1a1a2e, #4a1a1a, #2d1810)',
-      stalingrad: 'linear-gradient(135deg, #1a1a2e, #2a2a3a, #3a3a2a)',
-    };
-    const bg = colors[entry.id] || 'linear-gradient(135deg, #242120, #3a3530)';
-    const tags = isDynasty
-      ? [{ label: entry.dateRange }, { label: `${entry.emperorList.length}帝` }, { label: '通史' }]
-      : [{ label: entry.era }, { label: entry.dateRange }];
-
-    return `<div class="entry-card" data-id="${entry.id}" data-type="${entry.type}">
-      <div class="cb" style="background:${bg}">
-        <span class="badge">${isDynasty ? '朝代' : '战争'}</span>
-      </div>
-      <div class="cd-body">
-        <h3>${entry.name}</h3>
-        <div class="cd-sub">${isDynasty ? entry.dateRange : entry.era + ' · ' + entry.dateRange}</div>
-        <div class="cd-brief">${entry.summary}</div>
-        <div class="cd-tags">${tags.map(t => `<span>${t.label}</span>`).join('')}</div>
+    return `<div class="card" data-id="${e.id}">
+      <div class="cb" style="background:${colors[e.type]||'var(--bg2)'}"><span class="bdg">${labels[e.type]||'条目'}</span></div>
+      <div class="cbody">
+        <h3>${e.name}${e.nameEn?'<span style="font-weight:400;color:var(--t3);font-size:.72rem;"> '+e.nameEn+'</span>':''}</h3>
+        <div class="csub">${sub}</div>
+        <div class="cbrief">${e.summary||''}</div>
       </div>
     </div>`;
   },
 
   bindCards() {
-    document.querySelectorAll('.entry-card').forEach(card => {
-      card.addEventListener('click', () => {
-        const id = card.dataset.id;
-        const type = card.dataset.type;
-        this.showView('detail', { id, type });
-      });
+    document.querySelectorAll('.card').forEach(c => {
+      c.addEventListener('click', () => this.show('entity', c.dataset.id));
     });
   },
 
-  /* ===== 详情页 ===== */
-  renderDetail(container, { id, type }) {
-    const data = WAR_DATA[id];
-    if (!data) { container.innerHTML = '<p>数据不存在</p>'; return; }
+  /* ===== 实体详情 ===== */
+  entity(el, id) {
+    const e = this.db[id];
+    if (!e) { el.innerHTML = '<p style="color:var(--t3);padding:2rem;">数据不存在</p>'; return; }
 
-    const isDynasty = type === 'dynasty';
+    const labels = { war:'战役', person:'人物', tech:'技术装备', topic:'专题', dynasty:'朝代' };
+    let h = `<div class="entity">
+      <span class="back" onclick="App.show('home')">← 返回</span>
+      <div class="ehdr">
+        <span class="ebdg">${labels[e.type]||'条目'}</span>
+        <h2>${e.name}${e.nameEn?' <span style="font-weight:400;color:var(--t3);font-size:1rem;">'+e.nameEn+'</span>':''}</h2>`;
 
-    let h = `<div id="detail-view" style="display:block;">`;
-    h += `<div class="detail-header">
-      <a href="#" class="back-btn" id="back-btn">← 返回</a>
-      <h2>${data.name}</h2>
-      <div class="dm">${isDynasty ? data.dateRange : data.era + ' · ' + data.dateRange}</div>
-      <div class="ds">${data.summary}${data.summaryDetail ? '<br><br>' + data.summaryDetail : ''}</div>
-    </div>`;
-
-    if (isDynasty) {
-      h += this.renderDynastyDetail(data);
-    } else {
-      h += this.renderWarDetail(data);
-    }
-
-    // 参考来源
-    if (data.references && data.references.length) {
-      h += `<div class="ref-list"><h3>参考来源</h3><ul>`;
-      data.references.forEach(r => { h += `<li>${r}</li>`; });
-      h += `</ul></div>`;
-    }
+    if (e.type === 'person') h += `<div class="emeta">${e.lifetime||''} · ${e.role||''}</div>`;
+    else if (e.dateRange) h += `<div class="emeta">${e.era||''} · ${e.dateRange}</div>`;
+    else if (e.era) h += `<div class="emeta">${e.era}</div>`;
 
     h += `</div>`;
-    container.innerHTML = h;
 
-    // ===== 事件绑定 =====
-    // 返回按钮
-    document.getElementById('back-btn').addEventListener('click', e => {
-      e.preventDefault();
-      this.showView(this.currentView === 'detail' ? 'home' : this.currentView);
-    });
+    if (e.description || e.summaryDetail) h += `<div class="edesc">${e.description||e.summaryDetail}</div>`;
+    if (e.biography) h += `<div class="edesc">${e.biography}</div>`;
 
-    // 对比 tab 切换（战争详情）
-    const cTabs = container.querySelectorAll('#ctabs button');
-    if (cTabs.length) {
-      cTabs.forEach(btn => {
-        btn.addEventListener('click', () => {
-          cTabs.forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          const pane = document.getElementById('cpane');
-          if (pane) pane.innerHTML = this.renderCompareTab(data, btn.dataset.tab);
-        });
-      });
-    }
-
-    // 朝代大事记 tab 切换
-    const eTabs = container.querySelectorAll('#evtabs button');
-    if (eTabs.length) {
-      eTabs.forEach(btn => {
-        btn.addEventListener('click', () => {
-          eTabs.forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          container.querySelectorAll('.evlist').forEach(el => {
-            el.style.display = el.dataset.cat === btn.dataset.cat ? 'flex' : 'none';
-          });
-        });
-      });
-    }
-
-    // 关联战争卡片绑定
-    this.bindCards();
-
-    // 地图阶段切换
-    const mapContainer = document.getElementById('map-container');
-    if (mapContainer) {
-      const campaignId = mapContainer.dataset.campaign;
-      const campaign = WAR_DATA[campaignId];
-      mapContainer.querySelectorAll('.map-phase-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const phaseId = btn.dataset.phase;
-          // 重新绘制地图
-          const html = this.renderWarMap(campaign, phaseId);
-          // 替换 map-container 内容但保留容器自身
-          mapContainer.innerHTML = html;
-          // 重新绑定按钮
-          mapContainer.querySelectorAll('.map-phase-btn').forEach(b => {
-            b.addEventListener('click', () => {
-              const newPhase = b.dataset.phase;
-              mapContainer.innerHTML = this.renderWarMap(campaign, newPhase);
-            });
-          });
-        });
-      });
-    }
-  },
-
-  /* ===== 朝代详情 ===== */
-  renderDynastyDetail(data) {
-    let h = '';
-
-    // 皇帝世系
-    if (data.emperorList && data.emperorList.length) {
-      h += `<div class="section-label"><h2>皇帝世系<small>EMPERORS</small></h2></div>`;
-      h += `<div class="emperor-list cols-2">`;
-      data.emperorList.forEach(emp => {
-        h += `<div class="emperor-card">
-          <div class="ept">${emp.title}</div>
-          <div class="epn">${emp.name}</div>
-          <div class="epr">在位 ${emp.reign}</div>
-          <div class="epe">${emp.eraNames.join('、')}</div>
-          <div class="eps">${emp.summary}</div>`;
-        if (emp.achievements && emp.achievements.length) {
-          h += `<ul class="achv">`;
-          emp.achievements.forEach(a => { h += `<li>${a}</li>`; });
-          h += `</ul>`;
-        }
-        if (emp.failures && emp.failures.length) {
-          h += `<ul class="achv">`;
-          emp.failures.forEach(f => { h += `<li style="color:var(--accent-red);">${f}</li>`; });
-          h += `</ul>`;
-        }
-        h += `</div>`;
+    // 关联面板
+    const rels = this.getRel(id);
+    if (rels.length) {
+      h += `<div class="sec-t"><h2>🔗 关联</h2></div><div class="rcg">`;
+      rels.forEach(r => {
+        const icons = { war:'⚔', person:'🧑', tech:'🔧', topic:'📋', dynasty:'🏛' };
+        h += `<span class="rc" onclick="App.show('entity','${r.id}')">
+          <span class="rc-t">${icons[r.type]||''}</span>
+          <span class="rc-n">${r.name}</span>
+        </span>`;
       });
       h += `</div>`;
     }
 
-    // 疆域
-    if (data.territory) {
-      h += `<div class="section-label"><h2>疆域<small>TERRITORY</small></h2></div>`;
-      h += `<div class="overview-grid" style="grid-template-columns:1fr;">`;
-      h += `<div class="overview-card"><h4>最大疆域</h4><p>${data.territory.maxArea}</p>`;
-      if (data.territory.capitals) {
-        h += `<p style="margin-top:0.5rem;">`;
-        data.territory.capitals.forEach(c => { h += `${c.name}（${c.period}）<br>`; });
-        h += `</p>`;
-      }
-      if (data.territory.introduction) {
-        h += `<p style="margin-top:0.5rem;">${data.territory.introduction}</p>`;
-      }
-      h += `</div></div>`;
-    }
+    if (e.type === 'war') h += this.renderWar(e);
+    else if (e.type === 'person') h += this.renderPerson(e);
+    else if (e.type === 'tech') h += this.renderTech(e);
+    else if (e.type === 'dynasty') h += this.renderDynasty(e);
 
-    // 多维度概览
-    if (data.overview) {
-      h += `<div class="section-label"><h2>多维概览<small>OVERVIEW</small></h2></div>`;
-      h += `<div class="overview-grid">`;
-      Object.entries(data.overview).forEach(([key, val]) => {
-        const labels = { government: '政治制度', economy: '经济', military: '军事', culture: '文化', technology: '科技' };
-        h += `<div class="overview-card"><h4>${labels[key] || key}</h4><p>${val}</p></div>`;
-      });
-      h += `</div>`;
-    }
-
-    // 分类事件
-    if (data.events) {
-      h += `<div class="section-label"><h2>大事记<small>EVENTS</small></h2></div>`;
-      h += `<div class="events-section" id="events-section">`;
-      h += `<div class="evtabs" id="evtabs">`;
-      const labels = { political: '政治', economic: '经济', military: '军事', cultural: '文化', diplomacy: '外交' };
-      let first = true;
-      Object.entries(data.events).forEach(([key, evs]) => {
-        if (evs && evs.length) {
-          h += `<button class="${first ? 'active' : ''}" data-cat="${key}">${labels[key] || key}</button>`;
-          first = false;
-        }
-      });
-      h += `</div>`;
-      first = true;
-      Object.entries(data.events).forEach(([key, evs]) => {
-        if (evs && evs.length) {
-          h += `<div class="evlist" data-cat="${key}" style="display:${first ? 'flex' : 'none'}">`;
-          evs.forEach(ev => {
-            h += `<div class="evitem">
-              <div class="evd">${ev.date}</div>
-              <div class="evt">${ev.title}</div>
-              <div class="evdesc">${ev.description}</div>
-              <div class="evsig">${ev.significance}</div>
-            </div>`;
-          });
-          h += `</div>`;
-          first = false;
-        }
-      });
-      h += `</div>`;
-    }
-
-    // 时间轴
-    if (data.timeline && data.timeline.length) {
-      h += `<div class="section-label"><h2>时间轴<small>TIMELINE</small></h2></div>`;
-      h += `<div class="dynasty-timeline">`;
-      data.timeline.forEach(t => {
-        h += `<div class="tl-item">
-          <div class="tld ${t.type}"></div>
-          <div class="tldate">${t.date}</div>
-          <div class="tltitle">${t.title}</div>
-          <div class="tldesc">${t.description}</div>
-        </div>`;
-      });
-      h += `</div>`;
-    }
-
-    // 关联战争
-    if (data.wars && data.wars.length) {
-      h += `<div class="section-label"><h2>关联战争<small>RELATED WARS</small></h2></div>`;
-      h += `<div class="card-grid cols-${Math.min(data.wars.length, 3)}">`;
-      data.wars.forEach(wid => {
-        const w = WAR_DATA[wid];
-        if (w) h += this.cardHTML(w);
-      });
-      h += `</div>`;
-    }
-
-    return h;
-  },
-
-  /* ===== 地图引擎（基于坐标数据自动绘制 SVG）===== */
-  renderWarMap(data, activePhaseId) {
-    const cfg = data.mapConfig;
-    if (!cfg || !cfg.cities) return '';
-
-    const W = cfg.width || 700, H = cfg.height || 500;
-    const pad = 40; // padding
-    const scaleX = (W - 2 * pad) / 100;
-    const scaleY = (H - 2 * pad) / 100;
-    const tx = x => pad + x * scaleX;
-    const ty = y => pad + y * scaleY;
-
-    // 获取当前激活的阶段（默认第一个）
-    const phaseKeys = Object.keys(cfg.phases || {});
-    const activePhase = activePhaseId || (phaseKeys.length ? phaseKeys[0] : null);
-
-    let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:var(--bg-elevated);border-radius:var(--radius);margin-bottom:1rem;">
-      <defs>
-        <marker id="ar-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-          <polygon points="0 0,10 3.5,0 7" fill="#b8483c"/>
-        </marker>
-        <marker id="ar-blue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-          <polygon points="0 0,10 3.5,0 7" fill="#4a7a95"/>
-        </marker>
-      </defs>`;
-
-    // 河流
-    if (cfg.rivers) {
-      cfg.rivers.forEach(r => {
-        svg += `<path d="${r.path}" fill="none" stroke="#3a6a7a" stroke-width="2" opacity="0.6"/>`;
-        if (r.name) {
-          svg += `<text x="${tx(r.labelX || 50)}" y="${ty(r.labelY || 50)}" fill="#4a7a95" font-size="9" font-style="italic" font-family="sans-serif">${r.name}</text>`;
-        }
-      });
-    }
-
-    // 城市
-    cfg.cities.forEach(c => {
-      const rx = tx(c.x), ry = ty(c.y);
-      svg += `<circle cx="${rx}" cy="${ry}" r="${c.type === 'capital' ? 4 : 3}" fill="#e8ddd0" stroke="#8a7a6a" stroke-width="1"/>`;
-      svg += `<text x="${rx}" y="${ry - 8}" text-anchor="middle" fill="#e8ddd0" font-size="${c.type === 'capital' ? 10 : 8}" font-weight="600" font-family="sans-serif">${c.name}</text>`;
-    });
-
-    // 地形标注
-    if (cfg.terrain) {
-      cfg.terrain.forEach(t => {
-        svg += `<text x="${tx(t.x || 50)}" y="${ty(t.y || 50)}" fill="#5a5a4a" font-size="11" font-family="sans-serif" opacity="0.4">${t.label}</text>`;
-      });
-    }
-
-    // 当前阶段的军队和箭头
-    if (activePhase && cfg.phases[activePhase]) {
-      const phase = cfg.phases[activePhase];
-      if (phase.arrows) {
-        phase.arrows.forEach(a => {
-          svg += `<path d="${a.path}" fill="none" stroke="${a.color}" stroke-width="${a.thick ? 3 : 2}" stroke-dasharray="${a.dashed ? '6,3' : 'none'}" marker-end="${a.color === '#b8483c' ? 'url(#ar-red)' : 'url(#ar-blue)'}" opacity="0.8"/>`;
-          if (a.label) {
-            const mid = this.midPoint(a.path);
-            svg += `<text x="${mid.x}" y="${mid.y}" fill="${a.color}" font-size="9" font-weight="600" font-family="sans-serif">${a.label}</text>`;
-          }
-        });
-      }
-      if (phase.units) {
-        phase.units.forEach(u => {
-          svg += `<ellipse cx="${tx(u.x)}" cy="${ty(u.y)}" rx="${u.rx * scaleX}" ry="${u.ry * scaleY}" fill="${u.color}" opacity="${u.opacity || 0.5}"/>`;
-          svg += `<text x="${tx(u.x)}" y="${ty(u.y) + 3}" text-anchor="middle" fill="#fff" font-size="8" font-weight="600" font-family="sans-serif">${u.label}</text>`;
-        });
-      }
-    }
-
-    // 阶段切换按钮（显示在地图上方）
-    let controls = '';
-    if (phaseKeys.length > 1) {
-      controls = `<div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-bottom:0.5rem;">`;
-      phaseKeys.forEach((pk) => {
-        const label = (cfg.phases[pk] && cfg.phases[pk].label) || pk;
-        const isActive = pk === activePhase;
-        controls += `<button class="map-phase-btn" data-phase="${pk}" style="padding:0.25rem 0.6rem;font-size:0.75rem;background:${isActive ? 'var(--accent-gold)' : 'rgba(255,255,255,0.08)'};color:${isActive ? '#1a1814' : 'var(--text-muted)'};border:none;border-radius:3px;cursor:pointer;font-family:sans-serif;transition:all 0.2s;">${label}</button>`;
-      });
-      controls += `</div>`;
-    }
-
-    svg += `<text x="${W - 10}" y="${H - 10}" text-anchor="end" fill="#5a5a4a" font-size="8" font-style="italic" font-family="sans-serif">示意 · 非精确比例</text>`;
-    svg += `</svg>`;
-
-    // 地图信息面板
-    let info = '';
-    if (activePhase && cfg.phases[activePhase]) {
-      const p = cfg.phases[activePhase];
-      info = `<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:0.8rem;margin-bottom:1rem;">
-        <div style="font-size:0.85rem;font-weight:700;color:var(--accent-gold);">${p.label}</div>
-        <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:0.2rem;">${p.description}</div>
-      </div>`;
-    }
-
-    return `<div id="map-container" data-campaign="${data.id}">${controls}${info}${svg}</div>`;
-  },
-
-  /* 获取 SVG path 的大致中点 */
-  midPoint(path) {
-    const nums = path.match(/[\d.]+/g);
-    if (nums && nums.length >= 4) {
-      const xs = parseFloat(nums[0]), ys = parseFloat(nums[1]);
-      const xe = parseFloat(nums[nums.length - 2]), ye = parseFloat(nums[nums.length - 1]);
-      return { x: (xs + xe) / 2, y: (ys + ye) / 2 - 10 };
-    }
-    return { x: 350, y: 250 };
+    h += `</div>`;
+    el.innerHTML = h;
   },
 
   /* ===== 战争详情 ===== */
-  renderWarDetail(data) {
+  renderWar(e) {
     let h = '';
-
-    // 双方对比
-    if (data.belligerents) {
-      h += `<div class="section-label"><h2>双方对比<small>ORDER OF BATTLE</small></h2></div>`;
-      h += `<div class="compare-section">`;
-      h += `<div class="ctabs" id="ctabs">`;
-      h += `<button class="active" data-tab="military">军事力量</button>`;
-      h += `<button data-tab="command">指挥体系</button>`;
-      h += `<button data-tab="economy">后勤经济</button>`;
-      h += `<button data-tab="political">政治态势</button>`;
-      h += `</div>`;
-      h += `<div id="cpane">${this.renderCompareTab(data, 'military')}</div>`;
-      h += `</div>`;
+    if (e.belligerents) {
+      h += `<div class="sec-t"><h2>⚖ 双方对比</h2></div>
+        <div class="ctabs" id="ct">
+          <button class="active" data-tab="military">军事力量</button>
+          <button data-tab="command">指挥体系</button>
+          <button data-tab="political">政治态势</button>
+        </div><div id="cp">${this.cmp(e,'military')}</div>`;
+      setTimeout(() => {
+        document.querySelectorAll('#ct button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#ct button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('cp').innerHTML = this.cmp(e, btn.dataset.tab);
+          });
+        });
+      }, 0);
     }
 
-    // 战役阶段
-    if (data.phases && data.phases.length) {
-      h += `<div class="section-label"><h2>战役阶段<small>PHASES</small></h2></div>`;
-
-      // 如果有地图配置，渲染地图
-      if (data.mapConfig) {
-        h += this.renderWarMap(data);
+    // 阶段 + 地图
+    if (e.phases && e.phases.length) {
+      h += `<div class="sec-t"><h2>📅 战役阶段</h2></div>`;
+      // 如果 mapConfig 存在，先渲染地图
+      if (e.mapConfig && e.mapConfig.cities) {
+        h += `<div id="map-wrap" data-id="${e.id}"></div>`;
+        setTimeout(() => this.renderMap(e), 50);
       }
-
-      data.phases.forEach((p, i) => {
-        const colors = ['#c9a84c', '#d35400', '#b8483c', '#2980b9', '#27ae60', '#8e44ad'];
-        h += `<div class="war-phase" style="border-left-color:${colors[i % colors.length]}">
-          <h3>${p.title}</h3>
-          <div class="wps">${p.subTitle || ''}</div>
+      const colors = ['#c9a84c','#d35400','#b8483c','#2980b9','#27ae60','#8e44ad'];
+      e.phases.forEach((p, i) => {
+        h += `<div class="wp" style="border-left-color:${colors[i%colors.length]}">
+          <div class="wpt">${p.title}</div>
+          <div class="wps">${p.subTitle||''}</div>
           <div class="wpd">${p.date}</div>
           <div class="wpsum">${p.summary}</div>`;
-
-        if (p.details && p.details.length) {
-          h += `<div class="wpsum" style="margin-top:0.5rem;">`;
-          p.details.forEach(d => { h += `• ${d}<br>`; });
-          h += `</div>`;
-        }
-        if (p.segments && p.segments.length) {
+        if (p.details) h += `<ul style="margin-top:.4rem;padding-left:1.2rem;">${p.details.map(d=>`<li style="font-size:.82rem;color:var(--t2);line-height:1.7;">${d}</li>`).join('')}</ul>`;
+        if (p.segments) {
           h += `<div class="wpsegs">`;
-          p.segments.forEach(s => {
-            h += `<div class="wpseg"><div class="sgd">${s.date}</div><div class="sge">${s.event}</div></div>`;
-          });
+          p.segments.forEach(s => h += `<div class="wpseg"><span class="wsd">${s.date}</span><span class="wse">${s.event}</span></div>`);
           h += `</div>`;
         }
-        if (p.result) {
-          h += `<div class="wpr">`;
-          h += `<strong>结果：</strong> ${p.result}`;
-          if (p.casualties) {
-            h += `<br><span style="color:var(--text-muted);font-size:0.78rem;">`;
-            if (p.casualties.red) h += `红方：${p.casualties.red} `;
-            if (p.casualties.blue) h += `蓝方：${p.casualties.blue}`;
-            h += `</span>`;
-          }
-          h += `</div>`;
-        }
+        if (p.result) h += `<div class="wpr"><strong>结果</strong>：${p.result}</div>`;
         h += `</div>`;
       });
     }
 
     // 时间轴
-    if (data.timeline && data.timeline.length) {
-      h += `<div class="section-label"><h2>时间轴<small>TIMELINE</small></h2></div>`;
-      h += `<div class="dynasty-timeline">`;
-      data.timeline.forEach(t => {
-        h += `<div class="tl-item">
-          <div class="tld ${t.type}"></div>
-          <div class="tldate">${t.date}</div>
-          <div class="tltitle">${t.title}</div>
-          <div class="tldesc">${t.description}</div>
-        </div>`;
+    if (e.timeline && e.timeline.length) {
+      h += `<div class="sec-t"><h2>📋 时间轴</h2></div><div class="tl">`;
+      e.timeline.forEach(t => {
+        h += `<div class="tli"><div class="tld ${t.type||'milestone'}"></div>
+          <div class="tldate">${t.date}</div><div class="tlt">${t.title}</div>
+          <div class="tldesc">${t.description}</div></div>`;
       });
       h += `</div>`;
     }
@@ -537,108 +267,174 @@ const HistoryApp = {
     return h;
   },
 
-  /* ===== 对比标签页 ===== */
-  renderCompareTab(data, tab) {
-    const red = data.belligerents.red;
-    const blue = data.belligerents.blue;
-
-    let h = `<div class="cpane">`;
-
-    if (tab === 'military' || tab === 'economy') {
-      h += this.sidePanel(red, 'red');
-      h += `<div class="cvs">VS</div>`;
-      h += this.sidePanel(blue, 'blue');
-    } else if (tab === 'command') {
-      h += this.cmdPanel(red, 'red');
-      h += `<div class="cvs">VS</div>`;
-      h += this.cmdPanel(blue, 'blue');
-    } else if (tab === 'political') {
-      h += this.polPanel(data, 'red');
-      h += `<div class="cvs">VS</div>`;
-      h += this.polPanel(data, 'blue');
-    }
-
-    h += `</div>`;
-    return h;
-  },
-
-  sidePanel(side, cls) {
-    let h = `<div class="cside">
-      <h4 style="color:${cls === 'red' ? '#b8483c' : '#4a7a95'}">${side.shortName}</h4>
-      <div class="css">${side.name}</div>`;
-    (side.strength || []).forEach(s => {
-      h += `<div class="cstat">
-        <span class="csl">${s.label}</span>
-        <span class="csv"><span class="m">${s.value}</span><span class="d">${s.detail}</span></span>
-      </div>`;
+  cmp(e, tab) {
+    const sides = [e.belligerents.red, e.belligerents.blue];
+    if (!sides[0] || !sides[1]) return '';
+    const cls = ['#b8483c','#4a7a95'];
+    let h = '<div class="cpane">';
+    sides.forEach((s, i) => {
+      h += `<div class="cside"><h4 style="color:${cls[i]}">${s.shortName}</h4><div class="css">${s.name}</div>`;
+      if (tab === 'military' && s.strength) {
+        s.strength.forEach(st => h += `<div class="cstat"><span class="csl">${st.label}</span><span class="csv"><span class="m">${st.value}</span><span class="d">${st.detail}</span></span></div>`);
+      } else if (tab === 'command' && s.commander) {
+        const lb = { name:'最高指挥', political:'政治委员','de facto':'实际指挥', frontline:'前线指挥', formations:'编成', deputy:'副指挥', reserve:'总预备队', city:'守城司令', army:'集团军', panzer:'装甲集团军', allies:'盟军', remark:'备注' };
+        Object.entries(s.commander).forEach(([k,v]) => {
+          if (k === 'remark') return;
+          h += `<div style="margin-bottom:.3rem;"><div style="font-size:.7rem;color:var(--t3);font-family:sans-serif;">${lb[k]||k}</div><div style="font-size:.8rem;">${v}</div></div>`;
+        });
+        if (s.commander.remark) h += `<div style="margin-top:.4rem;padding:.4rem.6rem;background:rgba(0,0,0,0.2);border-radius:4px;font-size:.75rem;color:var(--t3);border-left:2px solid var(--gold);">${s.commander.remark}</div>`;
+      } else if (tab === 'political') {
+        const pol = this.pol(e.id, i===0?'red':'blue');
+        pol.forEach(p => h += `<div class="cstat"><span class="csl">${p.label}</span><span class="csv"><span class="m">${p.value}</span><span class="d">${p.detail}</span></span></div>`);
+      }
+      h += `</div>`;
+      if (i===0) h += `<div class="cvs">VS</div>`;
     });
-    h += `</div>`;
+    h += '</div>';
     return h;
   },
 
-  cmdPanel(side, cls) {
-    let h = `<div class="cside">
-      <h4 style="color:${cls === 'red' ? '#b8483c' : '#4a7a95'}">${side.shortName}</h4>
-      <div class="css">${side.name}</div>`;
-    if (side.commander) {
-      const labels = {
-        name: '最高指挥', political: '政治委员', 'de facto': '实际指挥',
-        frontline: '前线指挥', deputy: '副指挥 / 参谋长',
-        formations: '主要编成', units: '参战部队', army: '主力部队', allies: '盟国部队'
-      };
-      Object.entries(side.commander).forEach(([k, v]) => {
-        if (k === 'remark') return;
-        h += `<div class="cmd-block"><div class="cl">${labels[k] || k}</div><div class="cv">${v}</div></div>`;
+  pol(id, side) {
+    const db = {
+      stalingrad_red: [{label:'最高决策',value:'斯大林',detail:'朱可夫华西列夫斯基协调'},{label:'战略',value:'防御转反攻',detail:'天王星计划'},{label:'士气',value:'"不准后退一步"',detail:'第227号命令'}],
+      stalingrad_blue: [{label:'决策',value:'希特勒拒绝突围',detail:'致第6集团军覆灭'},{label:'战略',value:'双线作战',detail:'高加索+斯大林格勒'},{label:'盟军',value:'轴心国友军弱',detail:'罗意匈军战力差'}],
+      moscow_red: [{label:'决策',value:'斯大林',detail:'朱可夫接指挥'},{label:'情报',value:'佐尔格情报',detail:'远东援军大至'},{label:'士气',value:'红场阅兵',detail:'1941.11.7'}],
+      moscow_blue: [{label:'决策分歧',value:'希特勒与前线',detail:'暂停装甲南下基辅'},{label:'后勤',value:'泥泞+缺冬装',detail:'12月-40℃'}],
+      kursk_red: [{label:'情报',value:'准确破译',detail:'提前炮击'},{label:'防御',value:'8道防线',detail:'纵深300km'},{label:'预备队',value:'草原方面军',detail:'科涅夫'}],
+      kursk_blue: [{label:'战机',value:'错过',detail:'为等虎式推迟数月'},{label:'意图',value:'暴露',detail:'苏军预判主攻方向'}]
+    };
+    return db[id+'_'+side] || [{label:'暂无',value:'待补充',detail:''}];
+  },
+
+  /* ===== 地图渲染 ===== */
+  renderMap(e) {
+    const wrap = document.getElementById('map-wrap');
+    if (!wrap) return;
+    const cfg = e.mapConfig;
+    if (!cfg || !cfg.cities) return;
+
+    const W = cfg.width||700, H = cfg.height||500;
+    const pad=40, sx=(W-2*pad)/100, sy=(H-2*pad)/100, tx=x=>pad+x*sx, ty=y=>pad+y*sy;
+    const phases = Object.keys(cfg.phases||{});
+    let active = phases[0] || null;
+
+    const draw = (pid) => {
+      active = pid;
+      let btns = '';
+      if (phases.length > 1) {
+        btns = '<div class="map-btns">';
+        phases.forEach(pk => btns += `<button class="${pk===active?'on':''}" data-phase="${pk}">${cfg.phases[pk]?.label||pk}</button>`);
+        btns += '</div>';
+      }
+      let info = '';
+      if (active && cfg.phases[active]) info = `<div class="map-info">${cfg.phases[active].label}<br><span style="font-weight:400;font-size:.78rem;color:var(--t2)">${cfg.phases[active].description}</span></div>`;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="map-svg">
+        <defs><marker id="mr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#b8483c"/></marker><marker id="mb" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#4a7a95"/></marker></defs>
+        <rect width="${W}" height="${H}" fill="#1a1814"/>`;
+
+      if (cfg.terrain) cfg.terrain.forEach(t => svg += `<text x="${tx(t.x||50)}" y="${ty(t.y||50)}" fill="#3a3a2a" font-size="12">${t.label}</text>`);
+      if (cfg.rivers) cfg.rivers.forEach(r => {
+        svg += `<path d="${r.path}" fill="none" stroke="#2a4a5a" stroke-width="2" opacity=".4"/>`;
+        if (r.name) svg += `<text x="${tx(r.labelX||50)}" y="${ty(r.labelY||50)}" fill="#3a6a7a" font-size="9" font-style="italic">${r.name}</text>`;
       });
-      if (side.commander.remark) {
-        h += `<div class="cmd-remark">${side.commander.remark}</div>`;
+      cfg.cities.forEach(c => {
+        const rx=tx(c.x), ry=ty(c.y);
+        svg += `<circle cx="${rx}" cy="${ry}" r="${c.type==='capital'?4:3}" fill="#e8ddd0" stroke="#5a4a3a" stroke-width="1"/>`;
+        svg += `<text x="${rx}" y="${ry-7}" text-anchor="middle" fill="#e8ddd0" font-size="${c.type==='capital'?10:8}" font-weight="600">${c.name}</text>`;
+      });
+      if (active && cfg.phases[active]) {
+        const p = cfg.phases[active];
+        if (p.units) p.units.forEach(u => svg += `<ellipse cx="${tx(u.x)}" cy="${ty(u.y)}" rx="${u.rx*sx}" ry="${u.ry*sy}" fill="${u.color}" opacity="${u.opacity||.4}"/><text x="${tx(u.x)}" y="${ty(u.y)+3}" text-anchor="middle" fill="#fff" font-size="7">${u.label}</text>`);
+        if (p.arrows) p.arrows.forEach(a => svg += `<path d="${a.path}" fill="none" stroke="${a.color}" stroke-width="${a.thick?3:2}" stroke-dasharray="${a.dashed?'6,3':'none'}" marker-end="${a.color==='#b8483c'?'url(#mr)':'url(#mb)'}" opacity=".8"/>`);
+      }
+      svg += `<text x="${W-10}" y="${H-10}" text-anchor="end" fill="#3a3a2a" font-size="8" font-style="italic">示意</text></svg>`;
+
+      wrap.innerHTML = btns + info + svg;
+      wrap.querySelectorAll('.map-btns button').forEach(btn => btn.addEventListener('click', () => draw(btn.dataset.phase)));
+    };
+    draw(active);
+  },
+
+  /* ===== 人物详情 ===== */
+  renderPerson(e) {
+    let h = '';
+    if (e.relations?.participatedIn && e.relations.participatedIn.length) {
+      const wars = e.relations.participatedIn.map(id => this.db[id]).filter(Boolean);
+      if (wars.length) {
+        h += `<div class="sec-t"><h2>⚔ 参战战役</h2></div><div class="cg c3">`;
+        wars.forEach(w => h += this.card(w));
+        h += `</div>`;
+      }
+    } else if (e.relations?.appliedIn && e.relations.appliedIn.length) {
+      const wars = e.relations.appliedIn.map(id => this.db[id]).filter(Boolean);
+      if (wars.length) {
+        h += `<div class="sec-t"><h2>⚔ 使用于战役</h2></div><div class="cg c3">`;
+        wars.forEach(w => h += this.card(w));
+        h += `</div>`;
       }
     }
-    h += `</div>`;
     return h;
   },
 
-  polPanel(data, side) {
-    const politics = this.getPolitics(data.id, side);
-    const sideObj = data.belligerents[side === 'red' ? 'red' : 'blue'];
-    let h = `<div class="cside">
-      <h4 style="color:${side === 'red' ? '#b8483c' : '#4a7a95'}">${sideObj.shortName}</h4>
-      <div class="css">${sideObj.name}</div>`;
-    politics.forEach(p => {
-      h += `<div class="cstat"><span class="csl">${p.label}</span>
-        <span class="csv"><span class="m">${p.value}</span><span class="d">${p.detail}</span></span></div>`;
+  /* ===== 技术详情 ===== */
+  renderTech(e) {
+    let h = '';
+    // 查找应用于哪些战役
+    const wars = Object.values(this.db).filter(x => {
+      if (x.type !== 'war') return false;
+      const rels = x.relations || {};
+      const techs = rels.techs || [];
+      return techs.includes(e.id);
     });
-    h += `</div>`;
+    if (wars.length) {
+      h += `<div class="sec-t"><h2>⚔ 使用于战役</h2></div><div class="cg c3">`;
+      wars.forEach(w => h += this.card(w));
+      h += `</div>`;
+    }
     return h;
   },
 
-  getPolitics(campaignId, side) {
-    const key = campaignId + '_' + side;
-    const db = {
-      chishui_red: [
-        { label: '领导核心', value: '遵义会议后的新领导层', detail: '毛泽东重新获得军事指挥权。三人军事小组（毛泽东、周恩来、王稼祥）形成有效决策核心。' },
-        { label: '政治目标', value: '生存与北上抗日', detail: '跳出包围圈、寻找新根据地。"北上抗日"争取民心。' },
-        { label: '军民关系', value: '纪律严明', detail: '红军沿途打土豪分田地，获得部分群众支持。但经过多民族地区，沟通有障碍。' },
-        { label: '内部状况', value: '逐步弥合分歧', detail: '遵义会议后"左"倾军事路线的错误得到纠正，党内团结恢复。' }
-      ],
-      chishui_blue: [
-        { label: '领导核心', value: '蒋介石统一指挥', detail: '蒋介石亲任追剿总司令。但川、黔、滇、湘各军阀表面服从，实则保存实力。' },
-        { label: '政治意图', value: '一石二鸟', detail: '表面消灭红军，实则借追击之机削弱各地方军阀势力。' },
-        { label: '内部矛盾', value: '中央与地方矛盾突出', detail: '黔军王家烈、川军刘湘、滇军龙云各怀心思。薛岳中央军与地方军存在摩擦。' }
-      ],
-      stalingrad_red: [
-        { label: '最高决策', value: '斯大林直接领导', detail: '国防委员会主席斯大林拥有最终决定权。朱可夫和华西列夫斯基为最高统帅部代表协调方面军。' },
-        { label: '战略意图', value: '从防御转入大规模反攻', detail: '最高统帅部决心以天王星计划扭转整个南线战局。' },
-        { label: '士气动员', value: '第227号命令', detail: '"不准后退一步"。设立惩戒营和阻击队，以极端手段维持纪律。' }
-      ],
-      stalingrad_blue: [
-        { label: '最高决策', value: '希特勒直接干预', detail: '拒绝保卢斯在受威胁时突围，严令"坚守"。后禁止尚有突围能力时行动，致第6集团军覆灭。' },
-        { label: '战略错误', value: '双线作战', detail: '蓝色方案同时进攻高加索和斯大林格勒，兵力分散。斯大林格勒原为次要目标。' },
-        { label: '盟国问题', value: '轴心国友军战力低下', detail: '两翼罗马尼亚、意大利、匈牙利军队装备训练不足，缺乏反坦克武器。' }
-      ]
-    };
-    return db[key] || [
-      { label: '暂无详细政治数据', value: '待补充', detail: '后续版本将完善此维度数据。' }
-    ];
+  /* ===== 朝代详情 ===== */
+  renderDynasty(e) {
+    let h = '';
+    // 概述维度
+    if (e.overview) {
+      h += `<div class="sec-t"><h2>📊 概览维度</h2></div><div class="dim-grid">`;
+      const dims = { government:'🏛 政治', economy:'💰 经济', military:'⚔ 军事', culture:'📚 文化', technology:'🔧 科技' };
+      Object.entries(e.overview).forEach(([k,v]) => {
+        h += `<div class="dim-card"><div class="dm-title">${dims[k]||k}</div><div class="dm-desc">${v}</div></div>`;
+      });
+      h += `</div>`;
+    }
+
+    // 皇帝世系
+    if (e.emperorList && e.emperorList.length) {
+      h += `<div class="sec-t"><h2>皇帝世系</h2></div><div class="cg c2">`;
+      e.emperorList.forEach(emp => {
+        h += `<div style="background:var(--bg2);border:1px solid var(--brd);border-radius:6px;padding:.8rem 1rem;">
+          <div style="font-size:.75rem;color:var(--gold);">${emp.title}</div>
+          <div style="font-size:.95rem;font-weight:700;">${emp.name} <span style="font-weight:400;color:var(--t3);font-size:.8rem;">${emp.reign}</span></div>
+          <div style="font-size:.72rem;color:var(--blue);">${(emp.eraNames||[]).join('、')}</div>
+          <div style="font-size:.8rem;color:var(--t2);margin-top:.3rem;line-height:1.6;">${emp.summary}</div>
+        </div>`;
+      });
+      h += `</div>`;
+    }
+
+    // 时间轴
+    if (e.timeline && e.timeline.length) {
+      h += `<div class="sec-t"><h2>📋 时间轴</h2></div><div class="tl">`;
+      e.timeline.forEach(t => {
+        h += `<div class="tli"><div class="tld ${t.type||'milestone'}"></div>
+          <div class="tldate">${t.date}</div><div class="tlt">${t.title}</div>
+          <div class="tldesc">${t.description}</div></div>`;
+      });
+      h += `</div>`;
+    }
+
+    return h;
   }
 };
+
+document.addEventListener('DOMContentLoaded', () => App.init());
