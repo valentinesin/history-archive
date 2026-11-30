@@ -1,4 +1,0 @@
-/* Minimal reset to complement our custom styles */
-article, aside, details, figcaption, figure, footer, header, hgroup, nav, section { display: block; }
-table { border-collapse: collapse; border-spacing: 0; }
-button { font-family: inherit; }
