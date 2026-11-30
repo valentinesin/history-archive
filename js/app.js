@@ -200,6 +200,7 @@ const App = {
     if (e.type === 'war') h += this.renderWar(e);
     else if (e.type === 'person') h += this.renderPerson(e);
     else if (e.type === 'tech') h += this.renderTech(e);
+    else if (e.type === 'topic') h += this.renderTopic(e);
     else if (e.type === 'dynasty') h += this.renderDynasty(e);
 
     h += `</div>`;
@@ -420,6 +421,46 @@ const App = {
         </div>`;
       });
       h += `</div>`;
+    }
+
+    // 时间轴
+    if (e.timeline && e.timeline.length) {
+      h += `<div class="sec-t"><h2>📋 时间轴</h2></div><div class="tl">`;
+      e.timeline.forEach(t => {
+        h += `<div class="tli"><div class="tld ${t.type||'milestone'}"></div>
+          <div class="tldate">${t.date}</div><div class="tlt">${t.title}</div>
+          <div class="tldesc">${t.description}</div></div>`;
+      });
+      h += `</div>`;
+    }
+
+    return h;
+  },
+
+  /* ===== 专题详情 ===== */
+  renderTopic(e) {
+    let h = '';
+    
+    // 关联战役
+    if (e.relations?.wars && e.relations.wars.length) {
+      const wars = e.relations.wars.map(id => this.db[id]).filter(Boolean);
+      if (wars.length) {
+        h += `<div class="sec-t"><h2>⚔ 相关战役</h2><span class="st-sub">${wars.length}</span></div>
+          <div class="cg c3">`;
+        wars.forEach(w => h += this.card(w));
+        h += `</div>`;
+      }
+    }
+
+    // 关联人物
+    if (e.relations?.people && e.relations.people.length) {
+      const people = e.relations.people.map(id => this.db[id]).filter(Boolean);
+      if (people.length) {
+        h += `<div class="sec-t"><h2>🧑 相关人物</h2><span class="st-sub">${people.length}</span></div>
+          <div class="cg c4">`;
+        people.forEach(p => h += this.card(p));
+        h += `</div>`;
+      }
     }
 
     // 时间轴
