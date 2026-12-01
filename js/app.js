@@ -177,7 +177,7 @@ const App = {
         <span class="cb-type">${e.type === 'war' ? '⚔️' : e.type === 'person' ? '🧑' : e.type === 'tech' ? '🔧' : '📋'}</span>
       </div>
       <div class="cbody">
-        ${e.type === 'person' ? '<div class="c-avatar">' + (e.name||'?')[0] + '</div>' : ''}
+        ${e.type === 'person' ? (e.avatar ? '<div class="c-avatar"><img src="'+e.avatar+'" loading="lazy" onerror="this.parentNode.innerHTML=\''+(e.name||'?')[0]+'\'"></div>' : '<div class="c-avatar">'+(e.name||'?')[0]+'</div>') : ''}
         <h3>${e.name}${e.nameEn?'<span class="en-sub"> '+e.nameEn+'</span>':''}</h3>
         <div class="csub">${sub}</div>
         <div class="cbrief">${e.summary||''}</div>
@@ -207,7 +207,7 @@ const App = {
     let h = `<div class="entity">
       <span class="back" onclick="App.show('home')">← 返回</span>
       <div class="ehdr">
-        ${e.type === 'person' ? '<div class="e-avatar-lg">' + (e.name||'?')[0] + '</div>' : ''}
+        ${e.type === 'person' ? (e.avatar ? '<div class="e-avatar-lg"><img src="'+e.avatar+'" loading="lazy" onerror="this.parentNode.innerHTML=\''+(e.name||'?')[0]+'\'"></div>' : '<div class="e-avatar-lg">'+(e.name||'?')[0]+'</div>') : ''}
         <div class="ehdr-text">
         <span class="ebdg">${icons[e.type]||''} ${labels[e.type]||'条目'}</span>
         <h2>${e.name}${e.nameEn?' <span class="en-sub">'+e.nameEn+'</span>':''}</h2>`;
@@ -594,22 +594,46 @@ const App = {
       const y = layer * (nodeH + gapY) + gapY/2;
       const cx = x + nodeW/2;
       const cy = y + nodeH/2;
-      svg += `<rect x="${x}" y="${y}" width="${nodeW}" height="${nodeH}" rx="6" fill="#242120" stroke="#3a3530" stroke-width="1" class="tech-node" data-id="${t.id}"/>
-        <text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#e8ddd0" font-size="13" font-weight="600" class="tech-node" data-id="${t.id}">${t.name}</text>
-        <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="#8a7a6a" font-size="9" class="tech-node" data-id="${t.id}">${t.category||''}</text>`;
+      const catMap = {'装甲战斗车辆':'坦克','军用飞机':'飞机','火炮':'火炮'};
+      svg += `<rect x="${x}" y="${y}" width="${nodeW}" height="${nodeH}" rx="6" fill="#242120" stroke="#3a3530" stroke-width="1" class="tech-node" data-id="${t.id}" data-cat="${catMap[t.category]||'other'}"/>
+        <text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#e8ddd0" font-size="13" font-weight="600" class="tech-node" data-id="${t.id}" data-cat="${catMap[t.category]||'other'}">${t.name}</text>
+        <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="#8a7a6a" font-size="9" class="tech-node" data-id="${t.id}" data-cat="${catMap[t.category]||'other'}">${t.category||''}</text>`;
     });
 
     svg += `</svg>`;
 
     let h = `<div class="sec-t"><h2>🌳 科技树</h2><span class="st-sub">${techs.length} 项技术 · 实线=演进 · 虚线=对抗</span></div>
+      <div class="tech-filters">
+        <button class="tf-btn on" data-cat="all">全部</button>
+        <button class="tf-btn" data-cat="坦克">🛡 坦克</button>
+        <button class="tf-btn" data-cat="飞机">✈ 飞机</button>
+        <button class="tf-btn" data-cat="火炮">🔥 火炮/其他</button>
+      </div>
       <div style="margin-bottom:.5rem;display:flex;gap:1rem;font-size:.72rem;color:var(--t3);">
-        <span>━━━ 技术与技术之间的演进关系</span>
-        <span>╌╌╌ 对抗/压制关系</span>
+        <span>━━━ 演进关系</span>
+        <span>╌╌╌ 对抗/压制</span>
         <span class="sec-more" onclick="App.show('tech')">列表视图 →</span>
       </div>
       <div class="tech-scroll">${svg}</div>`;
 
     el.innerHTML = h;
+
+    // 类别筛选
+    el.querySelectorAll('.tf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.cat;
+        el.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        el.querySelectorAll('.tech-node').forEach(n => {
+          const nodeCat = n.dataset.cat || 'other';
+          const show = cat === 'all' || nodeCat === cat;
+          n.style.display = show ? '' : 'none';
+        });
+        // 隐藏边——直接对svg中的path/line
+        el.querySelectorAll('.tech-scroll svg path, .tech-scroll svg line').forEach(e => e.style.display = '');
+        // 没有按类别过滤边，简化处理
+      });
+    });
 
     // 绑定节点点击
     el.querySelectorAll('.tech-node').forEach(n => n.addEventListener('click', () => this.show('entity', n.dataset.id)));
