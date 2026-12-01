@@ -87,20 +87,227 @@ const App = {
 
   // ===== 彩蛋系统 =====
   _eg: [
-    { emoji:'🧊', name:'艾莎', line:'Let it go~ 让历史的冰雪也绽放光芒！' },
-    { emoji:'🌸', name:'安娜', line:'有些人值得我融化冰封的心～' },
-    { emoji:'🐉', name:'花木兰', line:'守护历史，就是守护我们的家！' },
-    { emoji:'🐼', name:'阿宝', line:'历史不是故事，是… 是汤里的秘方！' },
-    { emoji:'🐭', name:'米奇', line:'嗷嚯嚯！翻开历史的每一页都有魔法哦！' },
-    { emoji:'🦁', name:'辛巴', line:'历史告诉我们的，就是我们是誰。' },
-    { emoji:'🧜‍♀️', name:'爱丽儿', line:'我收集的每一件文物，背后都有一个故事。' },
-    { emoji:'👸', name:'贝儿', line:'在过去的世界里，我发现了一个全新的世界。' },
-    { emoji:'🐰', name:'朱迪', line:'让历史变得更美好，从了解它开始！' },
-    { emoji:'🤖', name:'大白', line:'我检测到你对历史的兴趣值为 100%，建议继续探索。' },
-    { emoji:'🧙', name:'莫阿娜', line:'海洋在召唤，历史也在呼唤你去探索！' },
+    { id:'elsa', name:'艾莎', line:'Let it go~ 让历史的冰雪也绽放光芒！' },
+    { id:'anna', name:'安娜', line:'有些人值得我融化冰封的心～' },
+    { id:'mulan', name:'花木兰', line:'守护历史，就是守护我们的家！' },
+    { id:'po', name:'阿宝', line:'历史不是故事，是… 是汤里的秘方！' },
+    { id:'mickey', name:'米奇', line:'嗷嚯嚯！翻开历史的每一页都有魔法哦！' },
+    { id:'simba', name:'辛巴', line:'历史告诉我们的，就是我们是誰。' },
+    { id:'ariel', name:'爱丽儿', line:'我收集的每一件文物，背后都有一个故事。' },
+    { id:'belle', name:'贝儿', line:'在过去的世界里，我发现了一个全新的世界。' },
+    { id:'judy', name:'朱迪', line:'让历史变得更美好，从了解它开始！' },
+    { id:'baymax', name:'大白', line:'我检测到你对历史的兴趣值为 100%，建议继续探索。' },
+    { id:'moana', name:'莫阿娜', line:'海洋在召唤，历史也在呼唤你去探索！' },
   ],
   _egTimer: null,
-  _egClickCount: 0,
+
+  // 画角色头像 Canvas
+  _drawEggAvatar(id) {
+    const c = document.createElement('canvas');
+    c.width = 100; c.height = 100;
+    const ctx = c.getContext('2d');
+    const cx = 50, cy = 50, r = 44;
+    // 背景圆
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#1a2a48'; ctx.fill();
+    ctx.strokeStyle = 'rgba(127,200,232,.3)'; ctx.lineWidth = 2; ctx.stroke();
+
+    function face(skin) {
+      ctx.beginPath(); ctx.arc(cx, cy + 4, 28, 0, Math.PI * 2); ctx.fillStyle = skin; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy + 6, 28, Math.PI, 0); ctx.fillStyle = skin; ctx.fill();
+    }
+    function eyes() {
+      ctx.fillStyle = '#1a1a2a';
+      ctx.beginPath(); ctx.arc(cx - 10, cy - 4, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 10, cy - 4, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+    function mouth(w) {
+      ctx.beginPath(); ctx.arc(cx, cy + 10, w || 6, 0, Math.PI); ctx.strokeStyle = '#8a4a3a'; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    switch (id) {
+      case 'elsa': {
+        // 冰蓝发 + 辫子
+        ctx.fillStyle = '#b0d8e8';
+        ctx.beginPath(); ctx.arc(cx, cy - 12, 30, Math.PI, 0); ctx.fill();
+        // 辫子
+        ctx.fillStyle = '#8ac0d8';
+        ctx.beginPath(); ctx.ellipse(cx + 28, cy + 10, 10, 22, 0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx - 28, cy + 10, 10, 22, -0.5, 0, Math.PI * 2); ctx.fill();
+        face('#d8e8f0'); eyes();
+        // 蓝眼
+        ctx.fillStyle = '#4a8ab8';
+        ctx.beginPath(); ctx.arc(cx - 10, cy - 4, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 10, cy - 4, 2, 0, Math.PI * 2); ctx.fill();
+        mouth(5);
+        // 冰晶
+        ctx.fillStyle = 'rgba(180,220,240,.5)';
+        for (let i = 0; i < 6; i++) {
+          const a = i * Math.PI / 3 + Date.now() * 0.001;
+          ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 38, cy + Math.sin(a) * 38 + 4, 3, 0, Math.PI * 2); ctx.fill();
+        }
+        break;
+      }
+      case 'anna': {
+        // 棕发
+        ctx.fillStyle = '#8a5a3a';
+        ctx.beginPath(); ctx.arc(cx, cy - 14, 30, Math.PI, 0); ctx.fill();
+        // 双辫子
+        ctx.fillStyle = '#a07050';
+        ctx.beginPath(); ctx.ellipse(cx - 24, cy + 2, 8, 18, -0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 24, cy + 2, 8, 18, 0.3, 0, Math.PI * 2); ctx.fill();
+        face('#e8d0c0'); eyes(); mouth(6);
+        break;
+      }
+      case 'mulan': {
+        // 黑发 + 发髻
+        ctx.fillStyle = '#1a1a2a';
+        ctx.beginPath(); ctx.arc(cx, cy - 14, 30, Math.PI, 0); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 8, cy - 32, 10, 0, Math.PI * 2); ctx.fill();
+        face('#e8c8a0'); eyes();
+        // 红色发带
+        ctx.strokeStyle = '#c03030'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(cx, cy - 12, 26, Math.PI + 0.2, -0.2); ctx.stroke();
+        mouth(5);
+        // 红色战袍
+        ctx.fillStyle = '#c03030';
+        ctx.beginPath(); ctx.moveTo(cx - 20, cy + 32); ctx.lineTo(cx, cy + 18); ctx.lineTo(cx + 20, cy + 32); ctx.fill();
+        break;
+      }
+      case 'po': {
+        // 熊猫黑白脸
+        ctx.fillStyle = '#2a2a2a';
+        ctx.beginPath(); ctx.arc(cx, cy - 8, 34, Math.PI, 0); ctx.fill();
+        face('#e8d8b0');
+        ctx.fillStyle = '#2a2a2a';
+        ctx.beginPath(); ctx.arc(cx - 14, cy - 10, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 14, cy - 10, 10, 0, Math.PI * 2); ctx.fill();
+        eyes();
+        ctx.fillStyle = '#e8d8b0';
+        ctx.beginPath(); ctx.arc(cx - 14, cy - 8, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 14, cy - 8, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1a1a2a';
+        ctx.beginPath(); ctx.arc(cx - 14, cy - 8, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 14, cy - 8, 3, 0, Math.PI * 2); ctx.fill();
+        mouth(8);
+        break;
+      }
+      case 'mickey': {
+        // 大耳朵
+        ctx.fillStyle = '#1a1a1a';
+        ctx.beginPath(); ctx.arc(cx - 30, cy - 28, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 30, cy - 28, 18, 0, Math.PI * 2); ctx.fill();
+        face('#e8c8a0');
+        ctx.fillStyle = '#1a1a1a';
+        ctx.beginPath(); ctx.arc(cx, cy + 8, 30, Math.PI, 0); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx, cy + 38, 14, 6, 0, 0, Math.PI * 2); ctx.fill(); // 下巴
+        eyes();
+        ctx.beginPath(); ctx.arc(cx - 8, cy + 4, 4, 0, Math.PI); ctx.strokeStyle = '#c03030'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx + 8, cy + 4, 4, 0, Math.PI); ctx.stroke();
+        mouth(6);
+        break;
+      }
+      case 'simba': {
+        // 金色鬃毛 + 狮子脸
+        ctx.fillStyle = '#d4a030';
+        ctx.beginPath(); ctx.arc(cx, cy - 2, 40, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e8c850';
+        ctx.beginPath(); ctx.arc(cx, cy - 2, 32, 0, Math.PI * 2); ctx.fill();
+        face('#e8c850');
+        ctx.fillStyle = '#f0e0a0';
+        ctx.beginPath(); ctx.arc(cx, cy - 6, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1a1a2a';
+        ctx.beginPath(); ctx.arc(cx - 10, cy - 8, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 10, cy - 8, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#8a4a3a';
+        ctx.beginPath(); ctx.arc(cx, cy + 4, 6, 0, Math.PI); ctx.fill();
+        break;
+      }
+      case 'ariel': {
+        // 红发 + 贝壳
+        ctx.fillStyle = '#c03030';
+        ctx.beginPath(); ctx.arc(cx, cy - 16, 32, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#e04040';
+        for (let i = 0; i < 5; i++) {
+          ctx.beginPath(); ctx.ellipse(cx - 24 + i * 12, cy + 2 + i % 2 * 8, 6, 16, 0.3, 0, Math.PI * 2); ctx.fill();
+        }
+        face('#e8d0c0'); eyes(); mouth(5);
+        // 绿色贝壳
+        ctx.fillStyle = '#50b0a0';
+        ctx.beginPath(); ctx.arc(cx - 6, cy + 28, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 6, cy + 28, 6, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'belle': {
+        // 棕发 + 蝴蝶结
+        ctx.fillStyle = '#6a3a2a';
+        ctx.beginPath(); ctx.arc(cx, cy - 16, 32, Math.PI, 0); ctx.fill();
+        face('#e8d0b8'); eyes(); mouth(5);
+        // 黄蝴蝶结
+        ctx.fillStyle = '#e8c040';
+        ctx.beginPath(); ctx.moveTo(cx + 34, cy - 20); ctx.lineTo(cx + 26, cy - 26); ctx.lineTo(cx + 26, cy - 14); ctx.fill();
+        // 蓝裙子
+        ctx.fillStyle = '#4060b0';
+        ctx.beginPath(); ctx.moveTo(cx - 22, cy + 32); ctx.lineTo(cx, cy + 18); ctx.lineTo(cx + 22, cy + 32); ctx.fill();
+        break;
+      }
+      case 'judy': {
+        // 灰兔脸 + 长耳朵
+        ctx.fillStyle = '#b8a898';
+        ctx.beginPath(); ctx.ellipse(cx - 14, cy - 40, 6, 18, -0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 14, cy - 40, 6, 18, 0.2, 0, Math.PI * 2); ctx.fill();
+        face('#c8b8a8'); eyes();
+        ctx.fillStyle = '#e8d8c8';
+        ctx.beginPath(); ctx.ellipse(cx - 14, cy - 40, 3, 12, -0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 14, cy - 40, 3, 12, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f0e0d0';
+        ctx.beginPath(); ctx.ellipse(cx, cy + 6, 12, 8, 0, 0, Math.PI * 2); ctx.fill();
+        mouth(4);
+        // 鼻子
+        ctx.fillStyle = '#e09080';
+        ctx.beginPath(); ctx.arc(cx, cy - 2, 4, 0, Math.PI); ctx.fill();
+        break;
+      }
+      case 'baymax': {
+        // 白色圆胖子
+        ctx.fillStyle = '#f0f0f0';
+        ctx.beginPath(); ctx.arc(cx, cy + 10, 36, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e0e0e0';
+        ctx.beginPath(); ctx.arc(cx, cy + 10, 36, 0, Math.PI); ctx.fill();
+        ctx.fillStyle = '#2a2a2a';
+        ctx.beginPath(); ctx.arc(cx - 10, cy, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 10, cy, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#4a4a4a'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy + 12, 6, 0, Math.PI); ctx.stroke();
+        // 红色护理标志
+        ctx.fillStyle = '#c03030';
+        ctx.beginPath(); ctx.moveTo(cx, cy + 30); ctx.lineTo(cx + 4, cy + 24); ctx.lineTo(cx + 8, cy + 30); ctx.lineTo(cx + 4, cy + 36); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(cx - 8, cy + 24); ctx.lineTo(cx, cy + 20); ctx.lineTo(cx + 8, cy + 24); ctx.lineTo(cx, cy + 28); ctx.fill();
+        break;
+      }
+      case 'moana': {
+        // 黑卷发 + 卷花环
+        ctx.fillStyle = '#1a1a1a';
+        ctx.beginPath(); ctx.arc(cx, cy - 16, 32, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#2a2a1a';
+        ctx.beginPath(); ctx.arc(cx - 18, cy - 30, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 20, cy - 30, 12, 0, Math.PI * 2); ctx.fill();
+        face('#c8a070'); eyes();
+        ctx.fillStyle = '#2a2a1a';
+        ctx.beginPath(); ctx.arc(cx - 10, cy - 4, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 10, cy - 4, 2, 0, Math.PI * 2); ctx.fill();
+        mouth(6);
+        // 花环
+        ctx.fillStyle = '#e07050';
+        for (let i = 0; i < 8; i++) {
+          const a = i * Math.PI / 4;
+          ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 32, cy + 8 + Math.sin(a) * 4, 4, 0, Math.PI * 2); ctx.fill();
+        }
+        break;
+      }
+    }
+    return c.toDataURL();
+  },
 
   easterEgg(id) {
     document.getElementById('egBtn').classList.remove('pop');
@@ -108,14 +315,15 @@ const App = {
     document.getElementById('egBtn').classList.add('pop');
     setTimeout(() => document.getElementById('egBtn').classList.remove('pop'), 500);
     const list = this._eg;
-    const eg = id ? list.find(e => e.emoji === id) || list[Math.floor(Math.random() * list.length)] : list[Math.floor(Math.random() * list.length)];
+    const eg = id ? list.find(e => e.id === id) || list[Math.floor(Math.random() * list.length)] : list[Math.floor(Math.random() * list.length)];
     const left = Math.random() > 0.5 ? Math.random() * 30 + 5 : window.innerWidth - 220;
     const top = Math.random() * 40 + 25;
     const card = document.createElement('div');
     card.className = 'eg-card';
     card.style.left = left + 'px';
     card.style.top = top + '%';
-    card.innerHTML = '<span class="eg-avatar">' + eg.emoji + '</span><div class="eg-bubble"><div class="eg-bubble-inner">' + eg.line + '</div></div><div class="eg-name">— ' + eg.name + '</div>';
+    const dataUrl = this._drawEggAvatar(eg.id);
+    card.innerHTML = '<div class="eg-avatar"><img src="' + dataUrl + '" alt="' + eg.name + '"></div><div class="eg-bubble"><div class="eg-bubble-inner">' + eg.line + '</div></div><div class="eg-name">— ' + eg.name + '</div>';
     document.body.appendChild(card);
     if (document.body.classList.contains('theme-frozen')) {
       for (let i = 0; i < 12; i++) {
@@ -134,8 +342,8 @@ const App = {
   },
 
   search(q) {
-    // 彩蛋暗号检测
-    const egMap = { 'let it go':'🧊', 'elsa':'🧊', 'elena':'🧊', '爱莎':'🧊', '艾莎':'🧊', '安娜':'🌸', 'anna':'🌸', '木兰':'🐉', 'mulan':'🐉', '花木兰':'🐉', 'po':'🐼', '功夫熊猫':'🐼', '阿宝':'🐼', 'mickey':'🐭', '米奇':'🐭', '辛巴':'🦁', 'simba':'🦁', '狮子王':'🦁', 'ariel':'🧜‍♀️', '爱丽儿':'🧜‍♀️', '小美人鱼':'🧜‍♀️', '贝儿':'👸', 'belle':'👸', '美女与野兽':'👸', 'judy':'🐰', '朱迪':'🐰', 'zootopia':'🐰', '疯狂动物城':'🐰', '大白':'🤖', 'baymax':'🤖', '超能陆战队':'🤖', 'moana':'🧙', '莫阿娜':'🧙', '海洋奇缘':'🧙' };
+    // 彩蛋暗号检测——匹配就弹出对应角色
+    const egMap = { 'let it go':'elsa', 'elsa':'elsa', 'elena':'elsa', '爱莎':'elsa', '艾莎':'elsa', '安娜':'anna', 'anna':'anna', '木兰':'mulan', 'mulan':'mulan', '花木兰':'mulan', 'po':'po', '功夫熊猫':'po', '阿宝':'po', 'mickey':'mickey', '米奇':'mickey', '辛巴':'simba', 'simba':'simba', '狮子王':'simba', 'ariel':'ariel', '爱丽儿':'ariel', '小美人鱼':'ariel', '贝儿':'belle', 'belle':'belle', '美女与野兽':'belle', '朱迪':'judy', 'judy':'judy', 'zootopia':'judy', '疯狂动物城':'judy', '大白':'baymax', 'baymax':'baymax', '超能陆战队':'baymax', 'moana':'moana', '莫阿娜':'moana', '海洋奇缘':'moana' };
     const qMatch = (q || '').toLowerCase().trim();
     if (egMap[qMatch]) {
       this.easterEgg(egMap[qMatch]);

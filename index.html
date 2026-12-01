@@ -427,7 +427,8 @@ body.theme-russian .card .cb{background:linear-gradient(135deg,#1a2a4a,#2a3a5a)!
 .eg-card.exit{animation:egExit .4s ease forwards}
 @keyframes egEnter{0%{opacity:0;transform:scale(0)translateY(40px)}100%{opacity:1;transform:scale(1)translateY(0)}}
 @keyframes egExit{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(0)translateY(-30px)}}
-.eg-avatar{font-size:5rem;line-height:1;display:block;filter:drop-shadow(0 4px 20px rgba(127,200,232,.4));animation:egFloat 3s ease-in-out infinite}
+.eg-avatar{font-size:5rem;line-height:1;display:block;text-align:center}
+.eg-avatar img{display:block;margin:0 auto;border-radius:50%;width:80px;height:80px;object-fit:cover;box-shadow:0 0 20px rgba(127,200,232,.3);animation:egFloat 3s ease-in-out infinite}
 @keyframes egFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .eg-bubble{background:rgba(16,30,50,.92);border:1px solid rgba(127,200,232,.25);border-radius:12px;padding:.6rem .8rem;margin-top:.3rem;font-size:.75rem;color:var(--gold);line-height:1.5;backdrop-filter:blur(8px);position:relative;display:inline-block;max-width:180px;font-family:'Noto Sans SC',sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.3)}
 .eg-bubble::before{content:'';position:absolute;top:-8px;left:50%;margin-left:-6px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:8px solid rgba(127,200,232,.25)}
@@ -475,7 +476,7 @@ body.theme-frozen .eg-bubble::before{border-bottom-color:rgba(127,200,232,.2)}
   <p class="ft-sub">内容依据权威史学著作整理 · 开放研究平台</p>
 </footer>
 
-<script src="js/data.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/data.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>
