@@ -429,7 +429,16 @@ const App = {
       // 古代
       { id:'romanEmpire', region:'world', era:'ancient', color:'#8e44ad' },
       { id:'ancientEgypt', region:'world', era:'ancient', color:'#d4a050', year:-2500 },
+      { id:'ancientIndia', region:'world', era:'ancient', color:'#c96b2e', year:-2600 },
+      { id:'preQin', region:'china', era:'ancient', color:'#a0522d', year:-2070 },
+      { id:'ancientGreece', region:'world', era:'ancient', color:'#4a82b8', year:-2000 },
+      { id:'persianEmpire', region:'world', era:'ancient', color:'#6a4a8a', year:-550 },
+      { id:'qinHan', region:'china', era:'ancient', color:'#b8483c', year:-221 },
       { id:'hexiCorridor', region:'china', era:'ancient', color:'#c88a3a', year:-121 },
+      { id:'threeKingdoms', region:'china', era:'ancient', color:'#2a7a5a', year:184 },
+      { id:'suiTang', region:'china', era:'ancient', color:'#c0392b', year:581 },
+      { id:'byzantine', region:'world', era:'ancient', color:'#7a2a4a', year:330 },
+      { id:'mesoamerica', region:'world', era:'ancient', color:'#6a5a2a', year:-1200 },
       // 大航海与文艺复兴（明朝与二者同期，1368-1644）
       { id:'ming', region:'china', era:'earlyModern', color:'#b8483c', year:1368 },
       { id:'qingDynasty', region:'china', era:'earlyModern', color:'#2a6a4a', year:1644 },
