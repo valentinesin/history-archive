@@ -12,8 +12,24 @@ const App = {
     this.db = typeof DB !== 'undefined' ? DB : {};
     this.buildIndex();
     this.bindNav();
+    this.applyTheme(localStorage.getItem('hist-theme') || 'dark');
+    document.getElementById('themeBtn')?.addEventListener('click', () => {
+      const themes = ['dark', 'russian', 'china'];
+      const cur = localStorage.getItem('hist-theme') || 'dark';
+      const next = themes[(themes.indexOf(cur) + 1) % themes.length];
+      this.applyTheme(next);
+    });
     this.show('home');
     document.getElementById('loader')?.classList.add('hidden');
+  },
+
+  applyTheme(t) {
+    const el = document.body;
+    el.className = '';
+    if (t !== 'dark') el.classList.add('theme-' + t);
+    localStorage.setItem('hist-theme', t);
+    const labels = {dark:'🎨 暗金', russian:'🎨 蓝白', china:'🎨 红金'};
+    document.getElementById('themeBtn').textContent = labels[t] || '🎨';
   },
 
   /* ===== 关系索引 ===== */
@@ -74,35 +90,19 @@ const App = {
   /* ===== 首页 ===== */
   home(el) {
     const wars = Object.values(this.db).filter(e => e.type === 'war');
-    const featured = this.db['stalingrad']; // 精选战役：斯大林格勒
     const people = Object.values(this.db).filter(e => e.type === 'person');
     const techs = Object.values(this.db).filter(e => e.type === 'tech');
     const topics = Object.values(this.db).filter(e => e.type === 'topic');
+    const featured = this.db['stalingrad'];
+    const ming = this.db['ming'];
 
     let h = `<section class="hero">
       <h1>历史档案馆</h1>
       <div class="hs">ARCHIVE OF HISTORY</div>
-      <p class="hd">以严谨的史学态度构建历史知识图谱。不只记录发生了什么，更追问为什么发生。</p>
+      <p class="hd">不只记录发生了什么，更追问为什么。</p>
     </section>`;
 
-    // 精选位：一个大卡片
-    if (featured) {
-      h += `<div class="featured-card card" data-id="stalingrad">
-        <div class="fc-badge">📌 精选</div>
-        <div class="fc-body">
-          <h2>${featured.name}</h2>
-          <div class="fc-meta">${featured.era} · ${featured.dateRange}</div>
-          <div class="fc-brief">${featured.summary ? featured.summary.slice(0, 120) + '…' : ''}</div>
-          <div class="fc-tags">
-            <span class="c-tag">${(featured.phases||[]).length} 个阶段</span>
-            <span class="c-tag">${(featured.relations?.people||[]).length} 位关键人物</span>
-            <span class="c-tag">${(featured.timeline||[]).length} 个时间点</span>
-          </div>
-        </div>
-      </div>`;
-    }
-
-    // 分类导航（一行按钮）
+    // 入口按钮——精简，不重复
     h += `<div class="cat-nav">
       <span class="cat-btn" onclick="App.show('wars')">⚔ 战役 (${wars.length})</span>
       <span class="cat-btn" onclick="App.show('people')">🧑 人物 (${people.length})</span>
@@ -112,12 +112,30 @@ const App = {
       <span class="cat-btn" onclick="App.show('techtree')">🌳 科技树</span>
     </div>`;
 
-    // 最近更新（仅 6 个混合卡片，不分重复类别）
-    const recent = [...wars, ...people, ...techs].sort(() => Math.random() - 0.5).slice(0, 6);
-    if (recent.length) {
-      h += `<div class="sec-t"><h2>📦 内容精选</h2><span class="st-sub">${recent.length} 项</span></div>
+    // 精选位+明朝并排
+    h += `<div class="home-feat">`;
+    if (featured) {
+      h += `<div class="featured-card card" data-id="stalingrad"><div class="fc-badge">📌 精选</div><div class="fc-body">
+        <h2>${featured.name}</h2><div class="fc-meta">${featured.era} · ${featured.dateRange}</div>
+        <div class="fc-brief">${featured.summary ? featured.summary.slice(0, 100) + '…' : ''}</div>
+        <div class="fc-tags"><span class="c-tag">${(featured.phases||[]).length} 个阶段</span><span class="c-tag">${(featured.relations?.people||[]).length} 位关键人物</span></div>
+      </div></div>`;
+    }
+    if (ming) {
+      h += `<div class="featured-card card" data-id="ming"><div class="fc-badge" style="background:#8b5e3c">🏛 朝代</div><div class="fc-body">
+        <h2>${ming.name}</h2><div class="fc-meta">${ming.dateRange}</div>
+        <div class="fc-brief">${ming.summary ? ming.summary.slice(0, 100) + '…' : ''}</div>
+        <div class="fc-tags"><span class="c-tag">${(ming.emperorList||[]).length} 位皇帝</span><span class="c-tag">${(ming.timeline||[]).length} 个节点</span></div>
+      </div></div>`;
+    }
+    h += `</div>`;
+
+    // 快速入口：大历史专题
+    const timelineTopics = topics.filter(t => t.timeline && t.timeline.length > 5).slice(0, 6);
+    if (timelineTopics.length) {
+      h += `<div class="sec-t"><h2>📋 历史脉络</h2><span class="st-sub">${timelineTopics.length} 个专题</span></div>
         <div class="cg c3">`;
-      recent.forEach(item => h += this.card(item));
+      timelineTopics.forEach(t => h += this.card(t));
       h += `</div>`;
     }
 
@@ -354,20 +372,19 @@ const App = {
     const timelines = [
       // 古代
       { id:'romanEmpire', region:'world', era:'ancient', color:'#8e44ad' },
-      // 中国
-      { id:'ming', region:'china', era:'ancient', color:'#b8483c' },
+      // 中国（按年代序：明→抗日→长征）
+      { id:'ming', region:'china', era:'ancient', color:'#b8483c', year:1368 },
       // 近代世界
-      { id:'renaissance', region:'world', era:'earlyModern', color:'#c9a84c' },
-      { id:'ageOfDiscovery', region:'world', era:'earlyModern', color:'#2980b9' },
-      // 近代中国
-      // 现代
-      { id:'worldWarI', region:'world', era:'modern', color:'#8a6a4a' },
-      { id:'sinoJapaneseWar', region:'china', era:'modern', color:'#b8483c' },
-      { id:'longMarch', region:'china', era:'modern', color:'#d35400' },
-      { id:'ww2', region:'world', era:'modern', color:'#6a4a8a' },
-      { id:'easternFront', region:'world', era:'modern', color:'#4a7a95' },
-      { id:'pacific', region:'world', era:'modern', color:'#2980b9' },
-      { id:'coldWar', region:'world', era:'coldWar', color:'#5a7a5a' },
+      { id:'renaissance', region:'world', era:'earlyModern', color:'#c9a84c', year:1300 },
+      { id:'ageOfDiscovery', region:'world', era:'earlyModern', color:'#2980b9', year:1415 },
+      // 现代（按年代序：一战→抗日→长征→二战→冷战的专题）
+      { id:'worldWarI', region:'world', era:'modern', color:'#8a6a4a', year:1914 },
+      { id:'sinoJapaneseWar', region:'china', era:'modern', color:'#b8483c', year:1931 },
+      { id:'longMarch', region:'china', era:'modern', color:'#d35400', year:1934 },
+      { id:'ww2', region:'world', era:'modern', color:'#6a4a8a', year:1939 },
+      { id:'easternFront', region:'world', era:'modern', color:'#4a7a95', year:1941 },
+      { id:'pacific', region:'world', era:'modern', color:'#2980b9', year:1941 },
+      { id:'coldWar', region:'world', era:'coldWar', color:'#5a7a5a', year:1947 },
       // 跨时代
       { id:'financialHistory', region:'world', era:'all', color:'#8a7a6a' },
       { id:'funFacts', region:'mix', era:'all', color:'#6a5a4a' },
@@ -390,10 +407,10 @@ const App = {
       if (!items.length) return;
       h += `<div class="tl-era"><div class="tle-title">${eraNames[era]||era}</div>`;
 
-      // 每时代内分中国/世界两列
-      const chinaItems = items.filter(t => t.region === 'china');
-      const worldItems = items.filter(t => t.region === 'world');
-      const mixItems = items.filter(t => t.region === 'mix');
+      // 每时代内分中国/世界两列，按年份排
+      const chinaItems = items.filter(t => t.region === 'china').sort((a,b)=>(a.year||9999)-(b.year||9999));
+      const worldItems = items.filter(t => t.region === 'world').sort((a,b)=>(a.year||9999)-(b.year||9999));
+      const mixItems = items.filter(t => t.region === 'mix').sort((a,b)=>(a.year||9999)-(b.year||9999));
 
       if (chinaItems.length || worldItems.length) {
         const hasBoth = chinaItems.length && worldItems.length;

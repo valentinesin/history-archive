@@ -242,6 +242,15 @@ footer .ft-sub{font-size:.7rem;margin-top:.15rem;color:var(--t4)}
 .featured-card .fc-tags{display:flex;gap:.4rem;margin-top:.4rem;flex-wrap:wrap}
 .featured-card .c-tag{display:inline-block;font-size:.62rem;padding:.15rem .45rem;border-radius:3px;background:rgba(201,168,76,.12);color:var(--gold);font-family:'Noto Sans SC',sans-serif}
 
+/* ===== 主题: 中国红金 ===== */
+body.theme-china{--bg:#1a1410;--bg2:#241e18;--bg3:#2e2820;--bg4:#3a3228;--gold:#d43a2a;--gold-dim:#a03020;--t1:#e8ddd0;--t2:#c0b0a0;--t3:#7a6a5a;--brd:#3a3028;--blue:#8a4a3a}
+body.theme-china .topbar{background:linear-gradient(135deg,#1a0c08,#3a1a10)!important;border-bottom-color:#4a1a10}
+body.theme-china .hero{background:linear-gradient(135deg,#1a0c08 0%,#2a1410 50%,#1a0c08 100%)!important}
+body.theme-china .hero h1{color:#d43a2a;text-shadow:0 0 40px rgba(212,58,42,.3)}
+body.theme-china .featured-card{border-color:#d43a2a}
+body.theme-china .featured-card .fc-badge{background:#d43a2a;color:#1a1410}
+body.theme-china .card .cb{background:linear-gradient(135deg,#2a1410,#3a1a14)!important}
+
 /* ===== 科技树 ===== */
 .tech-svg{width:100%;height:auto;border-radius:var(--rad);display:block}
 .tech-node{cursor:pointer}
@@ -285,6 +294,11 @@ body.theme-russian .card .cb{background:linear-gradient(135deg,#1a2a4a,#2a3a5a)!
 
 /* ===== 全球通史时间轴 ===== */
 .tl-intro{text-align:center;color:var(--t3);font-size:.8rem;margin-bottom:1.2rem;font-family:'Noto Sans SC',sans-serif}
+
+/* ===== 首页精选并排 ===== */
+.home-feat{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:1.2rem}
+.home-feat .featured-card{margin-bottom:0}
+@media(max-width:640px){.home-feat{grid-template-columns:1fr}}
 .tl-era{margin-bottom:1.5rem}
 .tle-title{font-size:.9rem;font-weight:700;color:var(--gold);margin-bottom:.5rem;padding-bottom:.3rem;border-bottom:1px solid var(--brd);font-family:'Noto Sans SC',sans-serif;letter-spacing:1px}
 .tle-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
