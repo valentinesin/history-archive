@@ -198,7 +198,7 @@ const App = {
         <span class="cb-type">${e.type === 'war' ? '⚔️' : e.type === 'person' ? '🧑' : e.type === 'tech' ? '🔧' : '📋'}</span>
       </div>
       <div class="cbody">
-        ${e.type === 'person' ? (e.avatar ? '<div class="c-avatar"><img src="'+e.avatar+'" loading="lazy" onerror="this.parentNode.innerHTML=\''+(e.name||'?')[0]+'\'"></div>' : '<div class="c-avatar">'+(e.name||'?')[0]+'</div>') : ''}
+        ${e.type === 'person' ? '<div class="c-avatar"><img src="images/people/'+e.id+'.jpg" loading="lazy" onerror="this.parentNode.innerHTML=\''+(e.name||'?')[0]+'\'"></div>' : ''}
         <h3>${e.name}${e.nameEn?'<span class="en-sub"> '+e.nameEn+'</span>':''}</h3>
         <div class="csub">${sub}</div>
         <div class="cbrief">${e.summary||''}</div>
@@ -228,7 +228,7 @@ const App = {
     let h = `<div class="entity">
       <span class="back" onclick="App.show('home')">← 返回</span>
       <div class="ehdr">
-        ${e.type === 'person' ? (e.avatar ? '<div class="e-avatar-lg"><img src="'+e.avatar+'" loading="lazy" onerror="this.parentNode.innerHTML=\''+(e.name||'?')[0]+'\'"></div>' : '<div class="e-avatar-lg">'+(e.name||'?')[0]+'</div>') : ''}
+        ${e.type === 'person' ? '<div class="e-avatar-lg"><img src="images/people/'+e.id+'.jpg" loading="lazy" onerror="this.parentNode.innerHTML=\''+(e.name||'?')[0]+'\'"></div>' : ''}
         <div class="ehdr-text">
         <span class="ebdg">${icons[e.type]||''} ${labels[e.type]||'条目'}</span>
         <h2>${e.name}${e.nameEn?' <span class="en-sub">'+e.nameEn+'</span>':''}</h2>`;

@@ -488,7 +488,7 @@ const DB = {
   // ============================================================
   zhukov: {
     type: 'person', id: 'zhukov',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/9/9d/Marshal_Zhukov_%28cropped%29.jpg',
+     avatar: '',
    name: '格奥尔吉·朱可夫',
     nameEn: 'Georgy Zhukov',
     lifetime: '1896-1974',
@@ -500,7 +500,7 @@ const DB = {
 
   manstein: {
     type: 'person', id: 'manstein',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/c/c6/Bundesarchiv_Bild_146-1970-073-30%2C_Erich_von_Manstein.jpg',
+     avatar: '',
    name: '埃里希·冯·曼施坦因',
     nameEn: 'Erich von Manstein',
     lifetime: '1887-1973',
@@ -512,7 +512,7 @@ const DB = {
 
   paulus: {
     type: 'person', id: 'paulus',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/5/50/Bundesarchiv_Bild_183-W1107-508%2C_Friedrich_Paulus.jpg',
+     avatar: '',
    name: '弗里德里希·保卢斯',
     nameEn: 'Friedrich Paulus',
     lifetime: '1890-1957',
@@ -524,7 +524,7 @@ const DB = {
 
   chuikov: {
     type: 'person', id: 'chuikov',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/9/92/Vasily_Chuikov_1945.jpg',
+     avatar: '',
    name: '瓦西里·崔可夫',
     nameEn: 'Vasily Chuikov',
     lifetime: '1900-1982',
@@ -536,7 +536,7 @@ const DB = {
 
   guderian: {
     type: 'person', id: 'guderian',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/f/f7/Bundesarchiv_Bild_101I-139-1112-17%2C_Heinz_Guderian.jpg',
+     avatar: '',
    name: '海因茨·古德里安',
     nameEn: 'Heinz Guderian',
     lifetime: '1888-1954',
@@ -548,7 +548,7 @@ const DB = {
 
   rokkossovsky: {
     type: 'person', id: 'rokkossovsky',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/4/4b/Konstantin_Rokossovsky_%28cropped%29.jpg',
+     avatar: '',
    name: '康斯坦丁·罗科索夫斯基',
     nameEn: 'Konstantin Rokossovsky',
     lifetime: '1896-1968',
@@ -560,7 +560,7 @@ const DB = {
 
   vatutin: {
     type: 'person', id: 'vatutin',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/e/ea/Nikolay_Vatutin.jpg',
+     avatar: '',
    name: '尼古拉·瓦图京',
     nameEn: 'Nikolai Vatutin',
     lifetime: '1901-1944',
@@ -783,7 +783,7 @@ const DB = {
   // ============================================================
   hitler: {
     type: 'person', id: 'hitler',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/c/c0/Bundesarchiv_Bild_183-S33882%2C_Adolf_Hitler_retouched.jpg',
+     avatar: '',
    name: '阿道夫·希特勒',
     nameEn: 'Adolf Hitler',
     lifetime: '1889-1945',
@@ -795,7 +795,7 @@ const DB = {
 
   stalin: {
     type: 'person', id: 'stalin',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/5/5b/Stalin_%28cropped%29.jpg',
+     avatar: '',
    name: '约瑟夫·斯大林',
     nameEn: 'Joseph Stalin',
     lifetime: '1878-1953',
@@ -1020,7 +1020,7 @@ const DB = {
 
   mao: {
     type: 'person', id: 'mao',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/2/2a/Mao_Zedong_-_cropped.jpg',
+     avatar: '',
    name: '毛泽东',
     nameEn: 'Mao Zedong',
     lifetime: '1893-1976',
@@ -1035,7 +1035,7 @@ const DB = {
 
   zhouenlai: {
     type: 'person', id: 'zhouenlai',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/c/c4/Zhou_Enlai_in_1959.jpg',
+     avatar: '',
    name: '周恩来',
     nameEn: 'Zhou Enlai',
     lifetime: '1898-1976',
@@ -1047,7 +1047,7 @@ const DB = {
 
   pengdehuai: {
     type: 'person', id: 'pengdehuai',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/7/79/Peng_Dehuai_-_1950.jpg',
+     avatar: '',
    name: '彭德怀',
     nameEn: 'Peng Dehuai',
     lifetime: '1898-1974',
@@ -1059,7 +1059,7 @@ const DB = {
 
   linbiao: {
     type: 'person', id: 'linbiao',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/9/97/Lin_Biao.jpg',
+     avatar: '',
    name: '林彪',
     nameEn: 'Lin Biao',
     lifetime: '1907-1971',
@@ -1071,7 +1071,7 @@ const DB = {
 
   liubocheng: {
     type: 'person', id: 'liubocheng',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/b/b1/Liu_Bocheng_in_1955.jpg',
+     avatar: '',
    name: '刘伯承',
     nameEn: 'Liu Bocheng',
     lifetime: '1892-1986',
@@ -1428,7 +1428,7 @@ const DB = {
   // ============================================================
   churchill: {
     type: 'person', id: 'churchill',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/b/bc/Sir_Winston_Churchill_1945.jpg',
+     avatar: '',
    name: '温斯顿·丘吉尔',
     nameEn: 'Winston Churchill',
     lifetime: '1874-1965',
@@ -1440,7 +1440,7 @@ const DB = {
 
   roosevelt: {
     type: 'person', id: 'roosevelt',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/0/08/FDR_1944_Color_Portrait.jpg',
+     avatar: '',
    name: '富兰克林·罗斯福',
     nameEn: 'Franklin D. Roosevelt',
     lifetime: '1882-1945',
@@ -1452,7 +1452,7 @@ const DB = {
 
   nimitz: {
     type: 'person', id: 'nimitz',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/1/1a/Chester_Nimitz_1945.jpg',
+     avatar: '',
    name: '切斯特·尼米兹',
     nameEn: 'Chester Nimitz',
     lifetime: '1885-1966',
@@ -1464,7 +1464,7 @@ const DB = {
 
   yamamoto: {
     type: 'person', id: 'yamamoto',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/5/52/Isoroku_Yamamoto_1944.jpg',
+     avatar: '',
    name: '山本五十六',
     nameEn: 'Isoroku Yamamoto',
     lifetime: '1884-1943',
@@ -1774,7 +1774,7 @@ const DB = {
   // ============================================================
   rommel: {
     type: 'person', id: 'rommel',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/b/b2/Bundesarchiv_Bild_183-2004-1214-501%2C_Generalfeldmarschall_Erwin_Rommel.jpg',
+     avatar: '',
    name: '埃尔温·隆美尔',
     nameEn: 'Erwin Rommel',
     lifetime: '1891-1944',
@@ -1786,7 +1786,7 @@ const DB = {
 
   eisenhower: {
     type: 'person', id: 'eisenhower',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/a/a4/Dwight_D._Eisenhower%2C_official_Presidential_portrait.jpg',
+     avatar: '',
    name: '德怀特·艾森豪威尔',
     nameEn: 'Dwight Eisenhower',
     lifetime: '1890-1969',
@@ -1798,7 +1798,7 @@ const DB = {
 
   patton: {
     type: 'person', id: 'patton',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/8/84/George_S._Patton_1945.jpg',
+     avatar: '',
    name: '乔治·巴顿',
     nameEn: 'George Patton',
     lifetime: '1885-1945',
@@ -1810,7 +1810,7 @@ const DB = {
 
   montgomery: {
     type: 'person', id: 'montgomery',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/1/1d/Bernard_Law_Montgomery_1945.jpg',
+     avatar: '',
    name: '伯纳德·蒙哥马利',
     nameEn: 'Bernard Montgomery',
     lifetime: '1887-1976',
@@ -1822,7 +1822,7 @@ const DB = {
 
   macarthur: {
     type: 'person', id: 'macarthur',
-     avatar: 'https://upload.wikimedia.org/wikipedia/commons/6/61/Douglas_MacArthur_1945.jpg',
+     avatar: '',
    name: '道格拉斯·麦克阿瑟',
     nameEn: 'Douglas MacArthur',
     lifetime: '1880-1964',
