@@ -429,6 +429,7 @@ const App = {
       // 古代
       { id:'romanEmpire', region:'world', era:'ancient', color:'#8e44ad' },
       { id:'ancientEgypt', region:'world', era:'ancient', color:'#d4a050', year:-2500 },
+      { id:'hexiCorridor', region:'china', era:'ancient', color:'#c88a3a', year:-121 },
       // 大航海与文艺复兴（明朝与二者同期，1368-1644）
       { id:'ming', region:'china', era:'earlyModern', color:'#b8483c', year:1368 },
       { id:'qingDynasty', region:'china', era:'earlyModern', color:'#2a6a4a', year:1644 },
