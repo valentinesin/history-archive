@@ -100,212 +100,22 @@ const App = {
   ],
   _egTimer: null,
 
-  // 画角色头像 Canvas
-  _drawEggAvatar(id) {
-    const c = document.createElement('canvas');
-    c.width = 100; c.height = 100;
-    const ctx = c.getContext('2d');
-    const cx = 50, cy = 50, r = 44;
-    // 背景圆
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = '#1a2a48'; ctx.fill();
-    ctx.strokeStyle = 'rgba(127,200,232,.3)'; ctx.lineWidth = 2; ctx.stroke();
-
-    function face(skin) {
-      ctx.beginPath(); ctx.arc(cx, cy + 4, 28, 0, Math.PI * 2); ctx.fillStyle = skin; ctx.fill();
-      ctx.beginPath(); ctx.arc(cx, cy + 6, 28, Math.PI, 0); ctx.fillStyle = skin; ctx.fill();
-    }
-    function eyes() {
-      ctx.fillStyle = '#1a1a2a';
-      ctx.beginPath(); ctx.arc(cx - 10, cy - 4, 3.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(cx + 10, cy - 4, 3.5, 0, Math.PI * 2); ctx.fill();
-    }
-    function mouth(w) {
-      ctx.beginPath(); ctx.arc(cx, cy + 10, w || 6, 0, Math.PI); ctx.strokeStyle = '#8a4a3a'; ctx.lineWidth = 2; ctx.stroke();
-    }
-
-    switch (id) {
-      case 'elsa': {
-        // 冰蓝发 + 辫子
-        ctx.fillStyle = '#b0d8e8';
-        ctx.beginPath(); ctx.arc(cx, cy - 12, 30, Math.PI, 0); ctx.fill();
-        // 辫子
-        ctx.fillStyle = '#8ac0d8';
-        ctx.beginPath(); ctx.ellipse(cx + 28, cy + 10, 10, 22, 0.5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(cx - 28, cy + 10, 10, 22, -0.5, 0, Math.PI * 2); ctx.fill();
-        face('#d8e8f0'); eyes();
-        // 蓝眼
-        ctx.fillStyle = '#4a8ab8';
-        ctx.beginPath(); ctx.arc(cx - 10, cy - 4, 2, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 10, cy - 4, 2, 0, Math.PI * 2); ctx.fill();
-        mouth(5);
-        // 冰晶
-        ctx.fillStyle = 'rgba(180,220,240,.5)';
-        for (let i = 0; i < 6; i++) {
-          const a = i * Math.PI / 3 + Date.now() * 0.001;
-          ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 38, cy + Math.sin(a) * 38 + 4, 3, 0, Math.PI * 2); ctx.fill();
-        }
-        break;
-      }
-      case 'anna': {
-        // 棕发
-        ctx.fillStyle = '#8a5a3a';
-        ctx.beginPath(); ctx.arc(cx, cy - 14, 30, Math.PI, 0); ctx.fill();
-        // 双辫子
-        ctx.fillStyle = '#a07050';
-        ctx.beginPath(); ctx.ellipse(cx - 24, cy + 2, 8, 18, -0.3, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(cx + 24, cy + 2, 8, 18, 0.3, 0, Math.PI * 2); ctx.fill();
-        face('#e8d0c0'); eyes(); mouth(6);
-        break;
-      }
-      case 'mulan': {
-        // 黑发 + 发髻
-        ctx.fillStyle = '#1a1a2a';
-        ctx.beginPath(); ctx.arc(cx, cy - 14, 30, Math.PI, 0); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 8, cy - 32, 10, 0, Math.PI * 2); ctx.fill();
-        face('#e8c8a0'); eyes();
-        // 红色发带
-        ctx.strokeStyle = '#c03030'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(cx, cy - 12, 26, Math.PI + 0.2, -0.2); ctx.stroke();
-        mouth(5);
-        // 红色战袍
-        ctx.fillStyle = '#c03030';
-        ctx.beginPath(); ctx.moveTo(cx - 20, cy + 32); ctx.lineTo(cx, cy + 18); ctx.lineTo(cx + 20, cy + 32); ctx.fill();
-        break;
-      }
-      case 'po': {
-        // 熊猫黑白脸
-        ctx.fillStyle = '#2a2a2a';
-        ctx.beginPath(); ctx.arc(cx, cy - 8, 34, Math.PI, 0); ctx.fill();
-        face('#e8d8b0');
-        ctx.fillStyle = '#2a2a2a';
-        ctx.beginPath(); ctx.arc(cx - 14, cy - 10, 10, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 14, cy - 10, 10, 0, Math.PI * 2); ctx.fill();
-        eyes();
-        ctx.fillStyle = '#e8d8b0';
-        ctx.beginPath(); ctx.arc(cx - 14, cy - 8, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 14, cy - 8, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#1a1a2a';
-        ctx.beginPath(); ctx.arc(cx - 14, cy - 8, 3, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 14, cy - 8, 3, 0, Math.PI * 2); ctx.fill();
-        mouth(8);
-        break;
-      }
-      case 'mickey': {
-        // 大耳朵
-        ctx.fillStyle = '#1a1a1a';
-        ctx.beginPath(); ctx.arc(cx - 30, cy - 28, 18, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 30, cy - 28, 18, 0, Math.PI * 2); ctx.fill();
-        face('#e8c8a0');
-        ctx.fillStyle = '#1a1a1a';
-        ctx.beginPath(); ctx.arc(cx, cy + 8, 30, Math.PI, 0); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(cx, cy + 38, 14, 6, 0, 0, Math.PI * 2); ctx.fill(); // 下巴
-        eyes();
-        ctx.beginPath(); ctx.arc(cx - 8, cy + 4, 4, 0, Math.PI); ctx.strokeStyle = '#c03030'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.beginPath(); ctx.arc(cx + 8, cy + 4, 4, 0, Math.PI); ctx.stroke();
-        mouth(6);
-        break;
-      }
-      case 'simba': {
-        // 金色鬃毛 + 狮子脸
-        ctx.fillStyle = '#d4a030';
-        ctx.beginPath(); ctx.arc(cx, cy - 2, 40, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#e8c850';
-        ctx.beginPath(); ctx.arc(cx, cy - 2, 32, 0, Math.PI * 2); ctx.fill();
-        face('#e8c850');
-        ctx.fillStyle = '#f0e0a0';
-        ctx.beginPath(); ctx.arc(cx, cy - 6, 14, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#1a1a2a';
-        ctx.beginPath(); ctx.arc(cx - 10, cy - 8, 3, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 10, cy - 8, 3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#8a4a3a';
-        ctx.beginPath(); ctx.arc(cx, cy + 4, 6, 0, Math.PI); ctx.fill();
-        break;
-      }
-      case 'ariel': {
-        // 红发 + 贝壳
-        ctx.fillStyle = '#c03030';
-        ctx.beginPath(); ctx.arc(cx, cy - 16, 32, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = '#e04040';
-        for (let i = 0; i < 5; i++) {
-          ctx.beginPath(); ctx.ellipse(cx - 24 + i * 12, cy + 2 + i % 2 * 8, 6, 16, 0.3, 0, Math.PI * 2); ctx.fill();
-        }
-        face('#e8d0c0'); eyes(); mouth(5);
-        // 绿色贝壳
-        ctx.fillStyle = '#50b0a0';
-        ctx.beginPath(); ctx.arc(cx - 6, cy + 28, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 6, cy + 28, 6, 0, Math.PI * 2); ctx.fill();
-        break;
-      }
-      case 'belle': {
-        // 棕发 + 蝴蝶结
-        ctx.fillStyle = '#6a3a2a';
-        ctx.beginPath(); ctx.arc(cx, cy - 16, 32, Math.PI, 0); ctx.fill();
-        face('#e8d0b8'); eyes(); mouth(5);
-        // 黄蝴蝶结
-        ctx.fillStyle = '#e8c040';
-        ctx.beginPath(); ctx.moveTo(cx + 34, cy - 20); ctx.lineTo(cx + 26, cy - 26); ctx.lineTo(cx + 26, cy - 14); ctx.fill();
-        // 蓝裙子
-        ctx.fillStyle = '#4060b0';
-        ctx.beginPath(); ctx.moveTo(cx - 22, cy + 32); ctx.lineTo(cx, cy + 18); ctx.lineTo(cx + 22, cy + 32); ctx.fill();
-        break;
-      }
-      case 'judy': {
-        // 灰兔脸 + 长耳朵
-        ctx.fillStyle = '#b8a898';
-        ctx.beginPath(); ctx.ellipse(cx - 14, cy - 40, 6, 18, -0.2, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(cx + 14, cy - 40, 6, 18, 0.2, 0, Math.PI * 2); ctx.fill();
-        face('#c8b8a8'); eyes();
-        ctx.fillStyle = '#e8d8c8';
-        ctx.beginPath(); ctx.ellipse(cx - 14, cy - 40, 3, 12, -0.2, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(cx + 14, cy - 40, 3, 12, 0.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#f0e0d0';
-        ctx.beginPath(); ctx.ellipse(cx, cy + 6, 12, 8, 0, 0, Math.PI * 2); ctx.fill();
-        mouth(4);
-        // 鼻子
-        ctx.fillStyle = '#e09080';
-        ctx.beginPath(); ctx.arc(cx, cy - 2, 4, 0, Math.PI); ctx.fill();
-        break;
-      }
-      case 'baymax': {
-        // 白色圆胖子
-        ctx.fillStyle = '#f0f0f0';
-        ctx.beginPath(); ctx.arc(cx, cy + 10, 36, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#e0e0e0';
-        ctx.beginPath(); ctx.arc(cx, cy + 10, 36, 0, Math.PI); ctx.fill();
-        ctx.fillStyle = '#2a2a2a';
-        ctx.beginPath(); ctx.arc(cx - 10, cy, 3, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 10, cy, 3, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#4a4a4a'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(cx, cy + 12, 6, 0, Math.PI); ctx.stroke();
-        // 红色护理标志
-        ctx.fillStyle = '#c03030';
-        ctx.beginPath(); ctx.moveTo(cx, cy + 30); ctx.lineTo(cx + 4, cy + 24); ctx.lineTo(cx + 8, cy + 30); ctx.lineTo(cx + 4, cy + 36); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(cx - 8, cy + 24); ctx.lineTo(cx, cy + 20); ctx.lineTo(cx + 8, cy + 24); ctx.lineTo(cx, cy + 28); ctx.fill();
-        break;
-      }
-      case 'moana': {
-        // 黑卷发 + 卷花环
-        ctx.fillStyle = '#1a1a1a';
-        ctx.beginPath(); ctx.arc(cx, cy - 16, 32, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = '#2a2a1a';
-        ctx.beginPath(); ctx.arc(cx - 18, cy - 30, 12, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 20, cy - 30, 12, 0, Math.PI * 2); ctx.fill();
-        face('#c8a070'); eyes();
-        ctx.fillStyle = '#2a2a1a';
-        ctx.beginPath(); ctx.arc(cx - 10, cy - 4, 2, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 10, cy - 4, 2, 0, Math.PI * 2); ctx.fill();
-        mouth(6);
-        // 花环
-        ctx.fillStyle = '#e07050';
-        for (let i = 0; i < 8; i++) {
-          const a = i * Math.PI / 4;
-          ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 32, cy + 8 + Math.sin(a) * 4, 4, 0, Math.PI * 2); ctx.fill();
-        }
-        break;
-      }
-    }
-    return c.toDataURL();
+  // 角色头像SVG——扁平风格，识别度优先
+  _eggSVG(id) {
+    const svgs = {
+      elsa: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0e2a48" stroke="#7fc8e8" stroke-width="1.5"/><path d="M25 48 Q50 18 75 48 L68 40 Q50 30 32 40 Z" fill="#7fc8e8"/><path d="M28 44 Q35 55 30 70" stroke="#7fc8e8" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M72 44 Q65 55 70 70" stroke="#7fc8e8" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="50" cy="48" r="20" fill="#d8e8f0"/><circle cx="43" cy="45" r="3" fill="#4a8ab8"/><circle cx="57" cy="45" r="3" fill="#4a8ab8"/><path d="M44 54 Q50 58 56 54" stroke="#8a4a3a" stroke-width="1.5" fill="none"/><path d="M50 70 L50 80" stroke="#7fc8e8" stroke-width="8" stroke-linecap="round"/><path d="M42 76 L50 82 L58 76" stroke="#7fc8e8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="50" cy="74" r="2" fill="#fff" opacity=".6"/><circle cx="50" cy="68" r="2" fill="#fff" opacity=".6"/><circle cx="50" cy="62" r="1.5" fill="#fff" opacity=".6"/></svg>',
+      anna: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0e2a48" stroke="#7fc8e8" stroke-width="1.5"/><path d="M20 46 Q50 14 80 46" fill="#8a5a3a"/><ellipse cx="28" cy="42" rx="10" ry="16" fill="#a07050" transform="rotate(-20 28 42)"/><ellipse cx="72" cy="42" rx="10" ry="16" fill="#a07050" transform="rotate(20 72 42)"/><circle cx="50" cy="50" r="20" fill="#e8d0c0"/><circle cx="43" cy="47" r="2.5" fill="#1a1a2a"/><circle cx="57" cy="47" r="2.5" fill="#1a1a2a"/><path d="M43 55 Q50 60 57 55" stroke="#8a4a3a" stroke-width="1.5" fill="none"/><path d="M50 70 L50 84" stroke="#a07050" stroke-width="10" stroke-linecap="round"/></svg>',
+      mulan: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0e2a48" stroke="#7fc8e8" stroke-width="1.5"/><path d="M20 44 Q50 10 80 44" fill="#1a1a2a"/><circle cx="58" cy="12" r="10" fill="#1a1a2a"/><circle cx="50" cy="46" r="18" fill="#e8c8a0"/><circle cx="44" cy="44" r="2.5" fill="#1a1a2a"/><circle cx="56" cy="44" r="2.5" fill="#1a1a2a"/><path d="M44 52 Q50 56 56 52" stroke="#8a4a3a" stroke-width="1.5" fill="none"/><path d="M22 38 Q50 28 78 38" stroke="#c03030" stroke-width="4" fill="none"/><path d="M35 64 L50 52 L65 64" fill="#c03030"/></svg>',
+      po: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0e2a48" stroke="#7fc8e8" stroke-width="1.5"/><path d="M20 46 Q50 10 80 46" fill="#2a2a2a"/><circle cx="50" cy="46" r="22" fill="#e8d8b0"/><circle cx="38" cy="38" r="8" fill="#2a2a2a"/><circle cx="62" cy="38" r="8" fill="#2a2a2a"/><circle cx="38" cy="38" r="3.5" fill="#1a1a2a"/><circle cx="62" cy="38" r="3.5" fill="#1a1a2a"/><circle cx="50" cy="48" r="7" fill="#2a2a2a"/><path d="M46 52 Q50 56 54 52" stroke="#8a4a3a" stroke-width="1.5" fill="none"/></svg>',
+      mickey: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0e2a48" stroke="#7fc8e8" stroke-width="1.5"/><circle cx="20" cy="18" r="16" fill="#1a1a1a"/><circle cx="80" cy="18" r="16" fill="#1a1a1a"/><circle cx="50" cy="50" r="24" fill="#f0d8b0"/><circle cx="50" cy="70" r="16" fill="#1a1a1a"/><circle cx="50" cy="50" r="18" fill="#e8c8a0"/><circle cx="44" cy="48" r="2.5" fill="#1a1a1a"/><circle cx="56" cy="48" r="2.5" fill="#1a1a1a"/><path d="M44 54 Q50 58 56 54" stroke="#1a1a1a" stroke-width="1.5" fill="none"/><path d="M50 64 L50 74" stroke="#1a1a1a" stroke-width="2"/></svg>',
+      simba: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0e2a48" stroke="#7fc8e8" stroke-width="1.5"/><circle cx="50" cy="50" r="36" fill="#d4a030"/><circle cx="50" cy="48" r="26" fill="#e8c850"/><circle cx="50" cy="46" r="18" fill="#e8c850"/><circle cx="42" cy="40" r="3" fill="#1a1a2a"/><circle cx="58" cy="40" r="3" fill="#1a1a2a"/><ellipse cx="50" cy="52" rx="8" ry="5" fill="#f0e0a0"/><path d="M46 50 Q50 56 54 50" stroke="#1a1a2a" stroke-width="1.5" fill="none"/><path d="M30 60 Q20 52 15 60" stroke="#d4a030" stroke-width="3" fill="none"/><path d="M70 60 Q80 52 85 60" stroke="#d4a030" stroke-width="3" fill="none"/></svg>',
+      ariel: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0e2a48" stroke="#7fc8e8" stroke-width="1.5"/><circle cx="50" cy="26" r="32" fill="#c03030"/><ellipse cx="30" cy="30" rx="5" ry="12" fill="#e04040" transform="rotate(-30 30 30)"/><ellipse cx="42" cy="22" rx="5" ry="12" fill="#e04040" transform="rotate(-10 42 22)"/><ellipse cx="58" cy="22" rx="5" ry="12" fill="#e04040" transform="rotate(10 58 22)"/><ellipse cx="70" cy="30" rx="5" ry="12" fill="#e04040" transform="rotate(30 70 30)"/><circle cx="50" cy="48" r="18" fill="#e8d0c0"/><circle cx="44" cy="46" r="2.5" fill="#1a1a2a"/><circle cx="56" cy="46" r="2.5" fill="#1a1a2a"/><path d="M45 53 Q50 57 55 53" stroke="#8a4a3a" stroke-width="1.5" fill="none"/><ellipse cx="50" cy="70" rx="12" ry="6" fill="#50b0a0"/></svg>',
+      belle: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0e2a48" stroke="#7fc8e8" stroke-width="1.5"/><path d="M25 44 Q50 12 75 44" fill="#6a3a2a"/><circle cx="50" cy="46" r="18" fill="#e8d0b8"/><circle cx="44" cy="44" r="2.5" fill="#1a1a2a"/><circle cx="56" cy="44" r="2.5" fill="#1a1a2a"/><path d="M44 50 Q50 54 56 50" stroke="#8a4a3a" stroke-width="1.5" fill="none"/><path d="M58 20 L50 14 L42 20" fill="#e8c040"/><path d="M58 20 L58 28" stroke="#e8c040" stroke-width="2"/><path d="M35 64 L50 50 L65 64" fill="#4060b0"/></svg>',
+      judy: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0e2a48" stroke="#7fc8e8" stroke-width="1.5"/><ellipse cx="38" cy="14" rx="8" ry="20" fill="#b8a898" transform="rotate(-10 38 14)"/><ellipse cx="62" cy="14" rx="8" ry="20" fill="#b8a898" transform="rotate(10 62 14)"/><circle cx="50" cy="46" r="20" fill="#c8b8a8"/><circle cx="44" cy="44" r="3" fill="#1a1a2a"/><circle cx="56" cy="44" r="3" fill="#1a1a2a"/><ellipse cx="50" cy="50" rx="10" ry="7" fill="#f0e0d0"/><circle cx="50" cy="44" r="3" fill="#e09080"/><path d="M47 53 Q50 56 53 53" stroke="#8a4a3a" stroke-width="1" fill="none"/></svg>',
+      baymax: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0e2a48" stroke="#7fc8e8" stroke-width="1.5"/><circle cx="50" cy="54" r="32" fill="#f0f0f0"/><circle cx="42" cy="48" r="3" fill="#2a2a2a"/><circle cx="58" cy="48" r="3" fill="#2a2a2a"/><path d="M46 58 Q50 62 54 58" stroke="#4a4a4a" stroke-width="2" fill="none"/><path d="M50 70 L50 76 L54 70 M50 76 L46 70" stroke="#c03030" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
+      moana: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0e2a48" stroke="#7fc8e8" stroke-width="1.5"/><circle cx="50" cy="24" r="30" fill="#1a1a1a"/><circle cx="28" cy="14" r="9" fill="#1a1a1a"/><circle cx="72" cy="14" r="9" fill="#1a1a1a"/><circle cx="50" cy="48" r="18" fill="#c8a070"/><circle cx="44" cy="46" r="2.5" fill="#1a1a1a"/><circle cx="56" cy="46" r="2.5" fill="#1a1a1a"/><path d="M44 52 Q50 56 56 52" stroke="#8a4a3a" stroke-width="1.5" fill="none"/><circle cx="34" cy="48" r="3.5" fill="#e07050"/><circle cx="44" cy="52" r="3" fill="#e07050"/><circle cx="56" cy="52" r="3" fill="#e07050"/><circle cx="66" cy="48" r="3.5" fill="#e07050"/></svg>',
+    };
+    return svgs[id] || svgs.elsa;
   },
 
   easterEgg(id) {
@@ -321,8 +131,9 @@ const App = {
     card.className = 'eg-card';
     card.style.left = left + 'px';
     card.style.top = top + '%';
-    const dataUrl = this._drawEggAvatar(eg.id);
-    card.innerHTML = '<div class="eg-avatar"><img src="' + dataUrl + '" alt="' + eg.name + '"></div><div class="eg-bubble"><div class="eg-bubble-inner">' + eg.line + '</div></div><div class="eg-name">— ' + eg.name + '</div>';
+    const svg = this._eggSVG(eg.id);
+    const img = 'data:image/svg+xml,' + encodeURIComponent(svg);
+    card.innerHTML = '<div class="eg-avatar"><img src="' + img + '" alt="' + eg.name + '"></div><div class="eg-bubble"><div class="eg-bubble-inner">' + eg.line + '</div></div><div class="eg-name">— ' + eg.name + '</div>';
     document.body.appendChild(card);
     // 3.5秒后直接移除——最暴力的方式，保证消失
     setTimeout(() => { try { card.remove(); } catch(e) {} }, 3500);
