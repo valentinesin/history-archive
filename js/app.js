@@ -434,7 +434,6 @@ const App = {
       { id:'ancientGreece', region:'world', era:'ancient', color:'#4a82b8', year:-2000 },
       { id:'persianEmpire', region:'world', era:'ancient', color:'#6a4a8a', year:-550 },
       { id:'qinHan', region:'china', era:'ancient', color:'#b8483c', year:-221 },
-      { id:'hexiCorridor', region:'china', era:'ancient', color:'#c88a3a', year:-121 },
       { id:'threeKingdoms', region:'china', era:'ancient', color:'#2a7a5a', year:184 },
       { id:'suiTang', region:'china', era:'ancient', color:'#c0392b', year:581 },
       { id:'byzantine', region:'world', era:'ancient', color:'#7a2a4a', year:330 },
@@ -456,6 +455,7 @@ const App = {
       { id:'coldWar', region:'world', era:'coldWar', color:'#5a7a5a', year:1947 },
       // 跨时代
       { id:'financialHistory', region:'world', era:'all', color:'#8a7a6a' },
+      { id:'hexiCorridor', region:'mix', era:'all', color:'#c88a3a' },
       { id:'funFacts', region:'mix', era:'all', color:'#6a5a4a' },
     ];
 
