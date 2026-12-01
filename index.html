@@ -216,6 +216,56 @@ footer .ft-sub{font-size:.7rem;margin-top:.15rem;color:var(--t4)}
   .brand small{display:none}
   .dim-grid{grid-template-columns:1fr}
 }
+
+/* ===== 多线时间轴 ===== */
+.tl-global{border:1px solid var(--brd);border-radius:var(--rad);overflow-x:auto;margin-bottom:1rem}
+.tlg-row{display:flex;border-bottom:1px solid var(--brd);min-width:600px}
+.tlg-row:last-child{border-bottom:none}
+.tlg-header{background:var(--bg3);position:sticky;top:0}
+.tlg-year{padding:.3rem .5rem;font-size:.78rem;border-right:1px solid var(--brd);display:flex;align-items:center;justify-content:center}
+.tlg-lane{flex:1;padding:.3rem .4rem;min-height:48px;display:flex;flex-direction:column;gap:.25rem;border-right:1px solid var(--brd)}
+.tlg-lane:last-child{border-right:none}
+.tlg-card{background:var(--bg3);border-radius:4px;padding:.25rem .4rem;cursor:pointer;transition:all .2s}
+.tlg-card:hover{background:var(--bg4);transform:translateX(2px)}
+.tlgc-title{font-size:.72rem;font-weight:600;color:var(--t1);line-height:1.2}
+.tlgc-meta{font-size:.6rem;color:var(--t3);font-family:'Noto Sans SC',sans-serif}
+.tlg-empty{height:4px}
+
+/* ===== 精选卡片 ===== */
+.featured-card{display:flex;background:linear-gradient(135deg,var(--bg3),var(--bg2));border:1px solid var(--gold);border-radius:var(--rad);margin-bottom:1.5rem;overflow:hidden;cursor:pointer;transition:all .3s}
+.featured-card:hover{border-color:var(--gold);box-shadow:0 0 20px rgba(201,168,76,.15);transform:translateY(-2px)}
+.featured-card .fc-badge{writing-mode:vertical-lr;padding:.5rem .35rem;background:var(--gold);color:#1a1814;font-size:.7rem;font-weight:700;letter-spacing:1px;font-family:'Noto Sans SC',sans-serif}
+.featured-card .fc-body{padding:.8rem 1rem;flex:1}
+.featured-card h2{font-size:1.1rem;font-weight:700;color:var(--gold)}
+.featured-card .fc-meta{font-size:.72rem;color:var(--t3);margin-top:.1rem}
+.featured-card .fc-brief{font-size:.82rem;color:var(--t2);line-height:1.6;margin-top:.3rem}
+.featured-card .fc-tags{display:flex;gap:.4rem;margin-top:.4rem;flex-wrap:wrap}
+.featured-card .c-tag{display:inline-block;font-size:.62rem;padding:.15rem .45rem;border-radius:3px;background:rgba(201,168,76,.12);color:var(--gold);font-family:'Noto Sans SC',sans-serif}
+
+/* ===== 科技树 ===== */
+.tech-svg{width:100%;height:auto;border-radius:var(--rad);display:block}
+.tech-node{cursor:pointer}
+.tech-node rect{transition:all .2s}
+.tech-node:hover rect{stroke:var(--gold);fill:var(--bg3)}
+.tech-node:hover text{fill:var(--gold)}
+
+/* ===== 脚注 ===== */
+.wp details.fn{margin-top:.5rem;padding:.3rem .5rem;background:rgba(0,0,0,.15);border-radius:4px;font-size:.72rem}
+.wp details.fn summary{cursor:pointer;color:var(--gold);font-weight:600;font-family:'Noto Sans SC',sans-serif}
+.wp details.fn .fn-body{padding:.3rem 0 0 .3rem;color:var(--t2);line-height:1.6}
+.wp details.fn cite{display:block;margin-top:.3rem;color:var(--t3);font-size:.68rem;font-style:normal}
+
+/* ===== 卡片色带压窄 ===== */
+.card .cb{height:44px!important;padding:.35rem .7rem!important}
+.card .cb .cb-badge{font-size:.6rem;padding:.1rem .4rem;border-radius:3px;background:rgba(0,0,0,.5);color:var(--t2);font-family:'Noto Sans SC',sans-serif}
+.card .cb .cb-type{font-size:.85rem;opacity:.7}
+
+/* ===== 关联角色注 ===== */
+.rc .rc-note{display:block;font-size:.62rem;color:var(--t3);font-family:'Noto Sans SC',sans-serif;margin-top:.05rem;line-height:1.3;max-width:180px}
+
+/* ===== 英文副标题 ===== */
+.en-sub{font-weight:400;color:var(--t3);font-size:.72rem!important;display:inline}
+.cmd-remark{margin-top:.4rem;padding:.4rem .6rem;background:rgba(0,0,0,.2);border-radius:4px;font-size:.75rem;color:var(--t3);border-left:2px solid var(--gold);line-height:1.6}
 </style>
 </head>
 <body>
@@ -228,7 +278,8 @@ footer .ft-sub{font-size:.7rem;margin-top:.15rem;color:var(--t4)}
     <a data-view="wars">战役</a>
     <a data-view="people">人物</a>
     <a data-view="tech">技术</a>
-    <a data-view="topics">专题</a>
+    <a data-view="timeline">⏳时间轴</a>
+    <a data-view="techtree">🌳科技树</a>
   </nav>
 </header>
 
