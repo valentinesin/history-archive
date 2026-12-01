@@ -1548,7 +1548,7 @@ const DB = {
       { date:'1971年', title:'尼克松冲击：美元与黄金脱钩', description:'尼克松总统宣布停止美元兑换黄金，布雷顿森林体系解体。世界进入浮动汇率时代', type:'milestone' },
       { date:'1973年', title:'石油美元体系确立', description:'美国与沙特达成协议——石油交易以美元计价，沙特将石油收入投资于美国国债。美元霸权找到新锚', type:'milestone' },
       { date:'1990年代', title:'日本泡沫经济崩溃', description:'日本股市和房地产价格暴跌（日经指数从38900跌至14000），引发"失去的十年"', type:'milestone' },
-      { date:'1997年', title:'亚洲金融危机', description:'泰国铁暴跌引发东南亚货币危机，蔓延至韩国和俄罗斯。IMF实施附带紧缩条件的救助', type:'milestone' },
+      { date:'1997年', title:'亚洲金融危机', description:'泰国泰铢暴跌引发东南亚货币危机，蔓延至韩国和俄罗斯。IMF实施附带紧缩条件的救助', type:'milestone' },
       { date:'2008年', title:'全球金融危机', description:'雷曼兄弟破产引发自1929年以来最严重的全球金融危机。各国央行实施量化宽松（QE）政策', type:'milestone' },
       { date:'2009年', title:'比特币诞生', description:'中本聪发布比特币白皮书——去中心化加密货币。标志着数字货币时代的开始', type:'milestone' }
     ],

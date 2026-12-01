@@ -37,12 +37,13 @@ body{
 }
 .brand{font-size:.95rem;font-weight:700;color:var(--gold);letter-spacing:1.5px;white-space:nowrap;margin-right:.8rem}
 .brand small{font-size:.7rem;font-weight:400;color:var(--t4);letter-spacing:1px}
-.nav{display:flex;gap:.15rem;margin-left:auto}
+.nav{display:flex;gap:.15rem;margin-left:auto;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
 .nav a{
   padding:.3rem .75rem;font-size:.78rem;color:var(--t3);
   border-radius:var(--rad);transition:all .2s;
   font-family:'Noto Sans SC',sans-serif;cursor:pointer;
-  letter-spacing:.5px;
+  letter-spacing:.5px;flex-shrink:0;
 }
 .nav a:hover,.nav a.active{color:var(--gold);background:rgba(201,168,76,.1)}
 
@@ -252,7 +253,8 @@ body.theme-china .featured-card .fc-badge{background:#d43a2a;color:#1a1410}
 body.theme-china .card .cb{background:linear-gradient(135deg,#2a1410,#3a1a14)!important}
 
 /* ===== 科技树 ===== */
-.tech-svg{width:100%;height:auto;border-radius:var(--rad);display:block}
+.tech-svg{width:auto;height:auto;border-radius:var(--rad);min-width:800px;display:block}
+.tech-scroll{overflow-x:auto;border-radius:var(--rad)}
 .tech-node{cursor:pointer}
 .tech-node rect{transition:all .2s}
 .tech-node:hover rect{stroke:var(--gold);fill:var(--bg3)}
@@ -280,7 +282,13 @@ body.theme-china .card .cb{background:linear-gradient(135deg,#2a1410,#3a1a14)!im
 .nav-extras{display:flex;align-items:center;gap:.2rem;margin-left:auto}
 .nav-x{padding:.15rem .35rem;font-size:.9rem;cursor:pointer;border-radius:var(--rad);transition:all .2s;opacity:.5}
 .nav-x:hover{opacity:1;background:rgba(201,168,76,.1)}
-.theme-btn{cursor:pointer}
+.theme-btn{cursor:pointer;font-size:.72rem;padding:.2rem .4rem;min-width:60px;text-align:center}
+
+/* ===== 人物头像占位 ===== */
+.c-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#2a2a4a,#4a4a6a);display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700;color:var(--gold);margin-bottom:.3rem;flex-shrink:0}
+.e-avatar-lg{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#2a2a4a,#4a4a6a);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;color:var(--gold);flex-shrink:0}
+.ehdr{display:flex;align-items:flex-start;gap:.8rem;margin-bottom:1rem}
+.ehdr-text{flex:1}
 
 /* ===== 主题变体 (俄罗斯蓝白主题) ===== */
 body.theme-russian{--bg:#1a1e24;--bg2:#232830;--bg3:#2a3038;--bg4:#333a45;--gold:#8ab4c4;--gold-dim:#5a8a9a;--t1:#e0e4ea;--t2:#b0b8c4;--t3:#7a8090;--brd:#3a4250}
@@ -322,7 +330,7 @@ body.theme-russian .card .cb{background:linear-gradient(135deg,#1a2a4a,#2a3a5a)!
 <div id="loader"><div class="ls">◈</div><p>加载史料中…</p></div>
 
 <header class="topbar">
-  <div class="brand">◈ 历史档案馆 <small>ARCHIVE OF HISTORY</small></div>
+  <div class="brand" onclick="App.show('home')" style="cursor:pointer">◈ 历史档案馆 <small>ARCHIVE OF HISTORY</small></div>
   <nav class="nav" id="nav">
     <a class="active" data-view="home">首页</a>
     <a data-view="wars">战役</a>

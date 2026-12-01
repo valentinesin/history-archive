@@ -69,6 +69,13 @@ const App = {
     });
   },
 
+  toggleTheme() {
+    const themes = ['dark', 'russian', 'china'];
+    const cur = localStorage.getItem('hist-theme') || 'dark';
+    const next = themes[(themes.indexOf(cur) + 1) % themes.length];
+    this.applyTheme(next);
+  },
+
   show(view, id) {
     const el = document.getElementById('main');
     el.style.opacity = '0';
@@ -167,9 +174,10 @@ const App = {
     return `<div class="card" data-id="${e.id}">
       <div class="cb" style="background:${colors[e.type]||'var(--bg2)'}">
         <span class="cb-badge">${labels[e.type]||'条目'}</span>
-        <span class="cb-type">${e.type === 'war' ? '⚔' : e.type === 'person' ? '🧑' : e.type === 'tech' ? '🔧' : '📋'}</span>
+        <span class="cb-type">${e.type === 'war' ? '⚔️' : e.type === 'person' ? '🧑' : e.type === 'tech' ? '🔧' : '📋'}</span>
       </div>
       <div class="cbody">
+        ${e.type === 'person' ? '<div class="c-avatar">' + (e.name||'?')[0] + '</div>' : ''}
         <h3>${e.name}${e.nameEn?'<span class="en-sub"> '+e.nameEn+'</span>':''}</h3>
         <div class="csub">${sub}</div>
         <div class="cbrief">${e.summary||''}</div>
@@ -191,6 +199,8 @@ const App = {
     let h = `<div class="entity">
       <span class="back" onclick="App.show('home')">← 返回</span>
       <div class="ehdr">
+        ${e.type === 'person' ? '<div class="e-avatar-lg">' + (e.name||'?')[0] + '</div>' : ''}
+        <div class="ehdr-text">
         <span class="ebdg">${icons[e.type]||''} ${labels[e.type]||'条目'}</span>
         <h2>${e.name}${e.nameEn?' <span class="en-sub">'+e.nameEn+'</span>':''}</h2>`;
 
@@ -198,7 +208,7 @@ const App = {
     else if (e.dateRange) h += `<div class="emeta">${e.era||''} · ${e.dateRange}</div>`;
     else if (e.era) h += `<div class="emeta">${e.era}</div>`;
 
-    h += `</div>`;
+    h += `</div></div>`; // .ehdr-text + .ehdr
 
     if (e.description || e.summaryDetail) h += `<div class="edesc">${e.description||e.summaryDetail}</div>`;
     if (e.biography) h += `<div class="edesc">${e.biography}</div>`;
@@ -215,7 +225,7 @@ const App = {
         h += `<span class="rc" onclick="App.show('entity','${r.id}')">
           <span class="rc-t">${icons[r.type]||''}</span>
           <span class="rc-n">${r.name}</span>
-          ${note ? `<span class="rc-note">${note}</span>` : ''}
+          ${note ? '<span class="rc-note">' + note + '</span>' : ''}
         </span>`;
       });
       h += `</div>`;
@@ -229,6 +239,23 @@ const App = {
 
     h += `</div>`;
     el.innerHTML = h;
+
+    // 双方对比tab切换
+    el.querySelectorAll('.ctabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        el.querySelectorAll('.ctabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const cp = document.getElementById('cp');
+        if (cp) {
+          const e0 = this.db[id];
+          if (e0) cp.innerHTML = this.cmp(e0, tab);
+        }
+      });
+    });
+
+    // 地图渲染（复用entity开头的e）
+    if (e && e.mapConfig) this.renderMap(e);
   },
 
   /* ===== 战争详情 ===== */
@@ -259,7 +286,7 @@ const App = {
           <div class="wps">${p.subTitle||''}</div>
           <div class="wpd">${p.date}</div>
           <div class="wpsum">${p.summary}</div>`;
-        if (p.details) h += `<ul>${p.details.map(d=>`<li>${d}</li>`).join('')}</ul>`;
+        if (p.details) h += '<ul>' + p.details.map(d => '<li>' + d + '</li>').join('') + '</ul>';
         if (p.segments) {
           h += `<div class="wpsegs">`;
           p.segments.forEach(s => h += `<div class="wpseg"><span class="wsd">${s.date}</span><span class="wse">${s.event}</span></div>`);
@@ -372,8 +399,8 @@ const App = {
     const timelines = [
       // 古代
       { id:'romanEmpire', region:'world', era:'ancient', color:'#8e44ad' },
-      // 中国（按年代序：明→抗日→长征）
-      { id:'ming', region:'china', era:'ancient', color:'#b8483c', year:1368 },
+      // 大航海与文艺复兴（明朝与二者同期，1368-1644）
+      { id:'ming', region:'china', era:'earlyModern', color:'#b8483c', year:1368 },
       // 近代世界
       { id:'renaissance', region:'world', era:'earlyModern', color:'#c9a84c', year:1300 },
       { id:'ageOfDiscovery', region:'world', era:'earlyModern', color:'#2980b9', year:1415 },
@@ -572,8 +599,7 @@ const App = {
         <span>╌╌╌ 对抗/压制关系</span>
         <span class="sec-more" onclick="App.show('tech')">列表视图 →</span>
       </div>
-      ${svg}
-      <p style="text-align:center;color:var(--t3);font-size:.72rem;margin-top:.5rem;">← 点击节点查看技术详情 · 布局按演进顺序排列 →</p>`;
+      <div class="tech-scroll">${svg}</div>`;
 
     el.innerHTML = h;
 
@@ -661,7 +687,7 @@ const App = {
       h += `</div>`;
     }
     if (e.emperorList && e.emperorList.length) {
-      h += `<div class="sec-t"><h2>皇帝世系</h2></div><div class="cg c2">`;
+      h += '<div class="sec-t"><h2>皇帝世系</h2></div><div class="cg c2">';
       e.emperorList.forEach(emp => {
         h += `<div style="background:var(--bg2);border:1px solid var(--brd);border-radius:6px;padding:.8rem 1rem;">
           <div style="font-size:.75rem;color:var(--gold);">${emp.title}</div>
