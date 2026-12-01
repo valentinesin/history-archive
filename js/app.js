@@ -407,15 +407,18 @@ const App = {
     const timelines = [
       // 古代
       { id:'romanEmpire', region:'world', era:'ancient', color:'#8e44ad' },
+      { id:'ancientEgypt', region:'world', era:'ancient', color:'#d4a050', year:-2500 },
       // 大航海与文艺复兴（明朝与二者同期，1368-1644）
       { id:'ming', region:'china', era:'earlyModern', color:'#b8483c', year:1368 },
+      { id:'qingDynasty', region:'china', era:'earlyModern', color:'#2a6a4a', year:1644 },
       // 近代世界
       { id:'renaissance', region:'world', era:'earlyModern', color:'#c9a84c', year:1300 },
       { id:'ageOfDiscovery', region:'world', era:'earlyModern', color:'#2980b9', year:1415 },
-      // 现代（按年代序：一战→抗日→长征→二战→冷战的专题）
+      // 现代（按年代序）
       { id:'worldWarI', region:'world', era:'modern', color:'#8a6a4a', year:1914 },
       { id:'sinoJapaneseWar', region:'china', era:'modern', color:'#b8483c', year:1931 },
       { id:'longMarch', region:'china', era:'modern', color:'#d35400', year:1934 },
+      { id:'napoleonicWars', region:'world', era:'modern', color:'#c0392b', year:1805 },
       { id:'ww2', region:'world', era:'modern', color:'#6a4a8a', year:1939 },
       { id:'easternFront', region:'world', era:'modern', color:'#4a7a95', year:1941 },
       { id:'pacific', region:'world', era:'modern', color:'#2980b9', year:1941 },
