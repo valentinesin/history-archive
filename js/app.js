@@ -324,37 +324,25 @@ const App = {
     const dataUrl = this._drawEggAvatar(eg.id);
     card.innerHTML = '<div class="eg-avatar"><img src="' + dataUrl + '" alt="' + eg.name + '"></div><div class="eg-bubble"><div class="eg-bubble-inner">' + eg.line + '</div></div><div class="eg-name">— ' + eg.name + '</div>';
     document.body.appendChild(card);
+    // 3.5秒后直接移除——最暴力的方式，保证消失
+    setTimeout(() => { try { card.remove(); } catch(e) {} }, 3500);
+    // 再设一个5.5秒的兜底扫荡，确保没有残留
+    setTimeout(() => { document.querySelectorAll('.eg-card').forEach(c => { try { c.remove(); } catch(e) {} }); }, 5500);
+    // 雪花
     if (document.body.classList.contains('theme-frozen')) {
       for (let i = 0; i < 12; i++) {
         const flake = document.createElement('div');
         flake.textContent = '❄';
         flake.style.cssText = 'position:fixed;pointer-events:none;z-index:10002;font-size:' + (Math.random() * 10 + 8) + 'px;opacity:.6;left:' + (left + Math.random() * 120 - 20) + 'px;top:' + (top + Math.random() * 140 - 20) + '%;animation:egFloat ' + (Math.random() * 2 + 1) + 's ease-in-out infinite;animation-delay:' + (Math.random() * 2) + 's';
         document.body.appendChild(flake);
-        setTimeout(() => flake.remove(), 3000);
+        setTimeout(() => { try { flake.remove(); } catch(e) {} }, 3000);
       }
     }
-    clearTimeout(this._egTimer);
-    // 标记本张卡片的定时器，互不干扰
-    const timerId = setTimeout(() => {
-      if (card.parentNode) {
-        card.style.transition = 'opacity .4s, transform .4s';
-        card.style.opacity = '0';
-        card.style.transform = 'scale(0.8) translateY(20px)';
-        setTimeout(() => { if (card.parentNode) card.remove(); }, 500);
-      }
-    }, 4000);
-    // 卡片上存timerId，点页面任一位置也清除所有彩蛋
-    card.dataset.timer = timerId;
   },
 
-  // 点击页面清除彩蛋
+  // 点击页面清除所有彩蛋
   _clearAllEggs() {
-    document.querySelectorAll('.eg-card').forEach(c => {
-      c.style.transition = 'opacity .3s, transform .3s';
-      c.style.opacity = '0';
-      c.style.transform = 'scale(0.5)';
-      setTimeout(() => { if (c.parentNode) c.remove(); }, 400);
-    });
+    document.querySelectorAll('.eg-card').forEach(c => { try { c.remove(); } catch(e) {} });
   },
 
   search(q) {
