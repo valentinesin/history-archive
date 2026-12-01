@@ -14,10 +14,19 @@ const App = {
     this.bindNav();
     this.applyTheme(localStorage.getItem('hist-theme') || 'dark');
     document.getElementById('themeBtn')?.addEventListener('click', () => {
-      const themes = ['dark', 'russian', 'china'];
+      const themes = ['dark', 'russian', 'china', 'frozen'];
       const cur = localStorage.getItem('hist-theme') || 'dark';
       const next = themes[(themes.indexOf(cur) + 1) % themes.length];
       this.applyTheme(next);
+    });
+    // 标题连点5次彩蛋
+    let clickC = 0;
+    document.querySelector('.brand')?.addEventListener('click', () => {
+      clickC++;
+      if (clickC >= 5) {
+        clickC = 0;
+        this.easterEgg('🧊');
+      }
     });
     this.show('home');
     document.getElementById('loader')?.classList.add('hidden');
@@ -70,13 +79,74 @@ const App = {
   },
 
   toggleTheme() {
-    const themes = ['dark', 'russian', 'china'];
+    const themes = ['dark', 'russian', 'china', 'frozen'];
     const cur = localStorage.getItem('hist-theme') || 'dark';
     const next = themes[(themes.indexOf(cur) + 1) % themes.length];
     this.applyTheme(next);
   },
 
+  // ===== 彩蛋系统 =====
+  _eg: [
+    { emoji:'🧊', name:'艾莎', line:'Let it go~ 让历史的冰雪也绽放光芒！' },
+    { emoji:'🌸', name:'安娜', line:'有些人值得我融化冰封的心～' },
+    { emoji:'🐉', name:'花木兰', line:'守护历史，就是守护我们的家！' },
+    { emoji:'🐼', name:'阿宝', line:'历史不是故事，是… 是汤里的秘方！' },
+    { emoji:'🐭', name:'米奇', line:'嗷嚯嚯！翻开历史的每一页都有魔法哦！' },
+    { emoji:'🦁', name:'辛巴', line:'历史告诉我们的，就是我们是誰。' },
+    { emoji:'🧜‍♀️', name:'爱丽儿', line:'我收集的每一件文物，背后都有一个故事。' },
+    { emoji:'👸', name:'贝儿', line:'在过去的世界里，我发现了一个全新的世界。' },
+    { emoji:'🐰', name:'朱迪', line:'让历史变得更美好，从了解它开始！' },
+    { emoji:'🤖', name:'大白', line:'我检测到你对历史的兴趣值为 100%，建议继续探索。' },
+    { emoji:'🧙', name:'莫阿娜', line:'海洋在召唤，历史也在呼唤你去探索！' },
+  ],
+  _egTimer: null,
+  _egClickCount: 0,
+
+  easterEgg(id) {
+    document.getElementById('egBtn').classList.remove('pop');
+    void document.getElementById('egBtn').offsetWidth;
+    document.getElementById('egBtn').classList.add('pop');
+    setTimeout(() => document.getElementById('egBtn').classList.remove('pop'), 500);
+    const list = this._eg;
+    const eg = id ? list.find(e => e.emoji === id) || list[Math.floor(Math.random() * list.length)] : list[Math.floor(Math.random() * list.length)];
+    const left = Math.random() > 0.5 ? Math.random() * 30 + 5 : window.innerWidth - 220;
+    const top = Math.random() * 40 + 25;
+    const card = document.createElement('div');
+    card.className = 'eg-card';
+    card.style.left = left + 'px';
+    card.style.top = top + '%';
+    card.innerHTML = '<span class="eg-avatar">' + eg.emoji + '</span><div class="eg-bubble"><div class="eg-bubble-inner">' + eg.line + '</div></div><div class="eg-name">— ' + eg.name + '</div>';
+    document.body.appendChild(card);
+    if (document.body.classList.contains('theme-frozen')) {
+      for (let i = 0; i < 12; i++) {
+        const flake = document.createElement('div');
+        flake.textContent = '❄';
+        flake.style.cssText = 'position:fixed;pointer-events:none;z-index:10002;font-size:' + (Math.random() * 10 + 8) + 'px;opacity:.6;left:' + (left + Math.random() * 120 - 20) + 'px;top:' + (top + Math.random() * 140 - 20) + '%;animation:egFloat ' + (Math.random() * 2 + 1) + 's ease-in-out infinite;animation-delay:' + (Math.random() * 2) + 's';
+        document.body.appendChild(flake);
+        setTimeout(() => flake.remove(), 3000);
+      }
+    }
+    clearTimeout(this._egTimer);
+    this._egTimer = setTimeout(() => {
+      card.classList.add('exit');
+      setTimeout(() => card.remove(), 400);
+    }, 4000);
+  },
+
   search(q) {
+    // 彩蛋暗号检测
+    const egMap = { 'let it go':'🧊', 'elsa':'🧊', 'elena':'🧊', '爱莎':'🧊', '艾莎':'🧊', '安娜':'🌸', 'anna':'🌸', '木兰':'🐉', 'mulan':'🐉', '花木兰':'🐉', 'po':'🐼', '功夫熊猫':'🐼', '阿宝':'🐼', 'mickey':'🐭', '米奇':'🐭', '辛巴':'🦁', 'simba':'🦁', '狮子王':'🦁', 'ariel':'🧜‍♀️', '爱丽儿':'🧜‍♀️', '小美人鱼':'🧜‍♀️', '贝儿':'👸', 'belle':'👸', '美女与野兽':'👸', 'judy':'🐰', '朱迪':'🐰', 'zootopia':'🐰', '疯狂动物城':'🐰', '大白':'🤖', 'baymax':'🤖', '超能陆战队':'🤖', 'moana':'🧙', '莫阿娜':'🧙', '海洋奇缘':'🧙' };
+    const qMatch = (q || '').toLowerCase().trim();
+    if (egMap[qMatch]) {
+      this.easterEgg(egMap[qMatch]);
+      const hint = document.createElement('div');
+      hint.className = 'eg-hint';
+      hint.textContent = '✨ 彩蛋触发！';
+      document.body.appendChild(hint);
+      setTimeout(() => hint.remove(), 2500);
+      document.getElementById('searchBox').value = '';
+      return;
+    }
     clearTimeout(this._searchTimer);
     if (!q || q.length < 1) { document.getElementById('searchResults')?.remove(); return; }
     this._searchTimer = setTimeout(() => {
@@ -458,8 +528,11 @@ const App = {
       { id:'napoleonicWars', region:'world', era:'modern', color:'#c0392b', year:1805 },
       { id:'ww1Western', region:'world', era:'modern', color:'#8a6a4a', year:1914 },
       { id:'worldWarI', region:'world', era:'modern', color:'#8a6a4a', year:1914 },
+      { id:'russianRevolution', region:'world', era:'modern', color:'#8a2a2a', year:1917 },
+      { id:'greatDepression', region:'world', era:'modern', color:'#6a5a4a', year:1929 },
       { id:'sinoJapaneseWar', region:'china', era:'modern', color:'#b8483c', year:1931 },
       { id:'longMarch', region:'china', era:'modern', color:'#d35400', year:1934 },
+      { id:'indianIndependence', region:'world', era:'modern', color:'#c96b2e', year:1947 },
       { id:'ww2', region:'world', era:'modern', color:'#6a4a8a', year:1939 },
       { id:'easternFront', region:'world', era:'modern', color:'#4a7a95', year:1941 },
       { id:'pacific', region:'world', era:'modern', color:'#2980b9', year:1941 },
@@ -473,6 +546,8 @@ const App = {
       { id:'financialHistory', region:'world', era:'all', color:'#8a7a6a' },
       { id:'hexiCorridor', region:'mix', era:'all', color:'#c88a3a' },
       { id:'silkRoad', region:'mix', era:'all', color:'#c0392b' },
+      { id:'religionHistory', region:'world', era:'all', color:'#6a3a5a' },
+      { id:'plagueHistory', region:'world', era:'all', color:'#5a4a2a' },
       { id:'funFacts', region:'mix', era:'all', color:'#6a5a4a' },
     ];
 
