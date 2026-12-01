@@ -347,78 +347,111 @@ const App = {
     return '';
   },
 
-  /* ===== 全局多线时间轴 ===== */
+  /* ===== 全球通史时间轴（大专题级）===== */
   timelineGlobal(el) {
-    // 多线定义
-    const LANES = [
-      { id:'chinese', name:'中国战场', icon:'🐉', color:'#b8483c' },
-      { id:'soviet', name:'苏德战场', icon:'❄', color:'#c9a84c' },
-      { id:'western', name:'西线战场', icon:'🌊', color:'#4a7a95' },
-      { id:'pacific', name:'太平洋战场', icon:'⚓', color:'#2980b9' },
-      { id:'northafrica', name:'北非战场', icon:'🏜', color:'#d35400' }
+    // 大专题定义：按时代和地区分类
+    // 每个大事件可以是 type:topic(专题) 或 type:dynasty(朝代) 或 type:war(大战役)
+    const timelines = [
+      // 古代
+      { id:'romanEmpire', region:'world', era:'ancient', color:'#8e44ad' },
+      // 中国
+      { id:'ming', region:'china', era:'ancient', color:'#b8483c' },
+      // 近代世界
+      { id:'renaissance', region:'world', era:'earlyModern', color:'#c9a84c' },
+      { id:'ageOfDiscovery', region:'world', era:'earlyModern', color:'#2980b9' },
+      // 近代中国
+      // 现代
+      { id:'worldWarI', region:'world', era:'modern', color:'#8a6a4a' },
+      { id:'sinoJapaneseWar', region:'china', era:'modern', color:'#b8483c' },
+      { id:'longMarch', region:'china', era:'modern', color:'#d35400' },
+      { id:'ww2', region:'world', era:'modern', color:'#6a4a8a' },
+      { id:'easternFront', region:'world', era:'modern', color:'#4a7a95' },
+      { id:'pacific', region:'world', era:'modern', color:'#2980b9' },
+      { id:'coldWar', region:'world', era:'coldWar', color:'#5a7a5a' },
+      // 跨时代
+      { id:'financialHistory', region:'world', era:'all', color:'#8a7a6a' },
+      { id:'funFacts', region:'mix', era:'all', color:'#6a5a4a' },
     ];
 
-    // 收集所有有 front 的战役
-    const allWars = Object.values(this.db).filter(e => e.type === 'war' && e.front);
+    // 过滤出数据中存在的实体
+    const entries = timelines.map(t => ({ ...t, e: this.db[t.id] })).filter(t => t.e);
 
-    // 按年份分组（提取每个战役的起始年份）
-    const yearMap = {};
-    allWars.forEach(w => {
-      const yearMatch = w.dateRange.match(/\d{4}/);
-      if (!yearMatch) return;
-      const year = parseInt(yearMatch[0]);
-      if (!yearMap[year]) yearMap[year] = [];
-      yearMap[year].push(w);
-    });
+    // 按时代分组
+    const eraNames = { ancient:'古代·古典', earlyModern:'大航海与文艺复兴', modern:'近现代', coldWar:'冷战', all:'跨时代' };
+    const eras = [...new Set(entries.map(t => t.era))];
 
-    const years = Object.keys(yearMap).map(Number).sort((a,b)=>a-b);
-    if (!years.length) { el.innerHTML = '<p style="padding:2rem;color:var(--t3)">暂无时间轴数据</p>'; return; }
+    let h = `<div class="sec-t"><h2>⏳ 全球通史</h2><span class="st-sub">${entries.length} 个大历史专题</span></div>
+      <p class="tl-intro">每一历史专题都是一扇门。点开它，进入深度阅读。</p>`;
 
-    // 计算各线可用色彩
-    let h = `<div class="sec-t"><h2>⏳ 全球时间轴</h2><span class="st-sub">${allWars.length} 场战役 · 多线并行</span></div>`;
+    // 按时代展示
+    eras.forEach(era => {
+      if (era === 'all') return; // 跨时代放最后
+      const items = entries.filter(t => t.era === era);
+      if (!items.length) return;
+      h += `<div class="tl-era"><div class="tle-title">${eraNames[era]||era}</div>`;
 
-    h += `<div class="tl-global">`;
+      // 每时代内分中国/世界两列
+      const chinaItems = items.filter(t => t.region === 'china');
+      const worldItems = items.filter(t => t.region === 'world');
+      const mixItems = items.filter(t => t.region === 'mix');
 
-    // 表头：线名
-    h += `<div class="tlg-row tlg-header">`;
-    h += `<div class="tlg-year" style="flex:0 0 70px;font-weight:700;">年份</div>`;
-    LANES.forEach(l => {
-      h += `<div class="tlg-lane" style="flex:1;text-align:center;font-size:.75rem;font-weight:600;color:${l.color};">${l.icon} ${l.name}</div>`;
-    });
-    h += `</div>`;
+      if (chinaItems.length || worldItems.length) {
+        const hasBoth = chinaItems.length && worldItems.length;
+        h += `<div class="tle-grid ${hasBoth?'':'tle-single'}">`;
 
-    // 每一行 = 一个年份
-    years.forEach(yr => {
-      const warsInYear = yearMap[yr];
-      h += `<div class="tlg-row">`;
-      h += `<div class="tlg-year" style="flex:0 0 70px;font-weight:600;color:var(--gold);">${yr}</div>`;
-
-      // 每个战线
-      LANES.forEach(lane => {
-        const laneWars = warsInYear.filter(w => w.front === lane.id);
-        h += `<div class="tlg-lane">`;
-        if (laneWars.length) {
-          laneWars.forEach(w => {
-            h += `<div class="tlg-card" data-id="${w.id}" style="border-left:3px solid ${lane.color};">
-              <div class="tlgc-title">${w.name}</div>
-              <div class="tlgc-meta">${w.dateRange || ''}</div>
-            </div>`;
-          });
-        } else {
-          // 空白占位—细线
-          h += `<div class="tlg-empty"></div>`;
+        // 中国线
+        if (chinaItems.length) {
+          h += `<div class="tle-col"><div class="tle-col-title">🐉 中国</div>`;
+          chinaItems.forEach(t => h += this.timelineCard(t));
+          h += `</div>`;
         }
+
+        // 世界线
+        if (worldItems.length) {
+          h += `<div class="tle-col"><div class="tle-col-title">🌍 世界</div>`;
+          worldItems.forEach(t => h += this.timelineCard(t));
+          h += `</div>`;
+        }
+
+        h += `</div>`;
+      }
+
+      // 混合（不分中外）
+      mixItems.forEach(t => {
+        h += `<div class="tle-mix">`;
+        h += this.timelineCard(t);
         h += `</div>`;
       });
+
       h += `</div>`;
     });
 
-    h += `</div>`;
-    h += `<p style="text-align:center;color:var(--t3);font-size:.75rem;margin-top:1rem;">← 点击卡片查看战役详情 · 每行代表该年份各线的核心战役 →</p>`;
+    // 跨时代
+    const allItems = entries.filter(t => t.era === 'all');
+    if (allItems.length) {
+      h += `<div class="tl-era"><div class="tle-title">📚 跨时代专题</div><div class="tle-grid tle-single"><div class="tle-col">`;
+      allItems.forEach(t => h += this.timelineCard(t));
+      h += `</div></div></div>`;
+    }
 
     el.innerHTML = h;
-    // 绑定卡片点击
-    el.querySelectorAll('.tlg-card').forEach(c => c.addEventListener('click', () => this.show('entity', c.dataset.id)));
+    // 绑定点击
+    el.querySelectorAll('.tlc-card').forEach(c => c.addEventListener('click', () => this.show('entity', c.dataset.id)));
+  },
+
+  timelineCard(t) {
+    const e = t.e;
+    const eraStr = e.dateRange || e.era || '';
+    const sub = e.type==='dynasty' ? '🏛 朝代' : '📋 专题';
+    const bg = t.color || '#5a4a3a';
+    return `<div class="tlc-card" data-id="${e.id}" style="border-left:3px solid ${bg};">
+      <div class="tlc-top">
+        <span class="tlc-badge" style="background:${bg}20;color:${bg}">${sub}</span>
+        <span class="tlc-era">${eraStr}</span>
+      </div>
+      <div class="tlc-name">${e.name}</div>
+      <div class="tlc-sum">${e.summary ? e.summary.slice(0, 100) + '…' : ''}</div>
+    </div>`;
   },
 
   /* ===== 科技树 ===== */

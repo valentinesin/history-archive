@@ -266,6 +266,42 @@ footer .ft-sub{font-size:.7rem;margin-top:.15rem;color:var(--t4)}
 /* ===== 英文副标题 ===== */
 .en-sub{font-weight:400;color:var(--t3);font-size:.72rem!important;display:inline}
 .cmd-remark{margin-top:.4rem;padding:.4rem .6rem;background:rgba(0,0,0,.2);border-radius:4px;font-size:.75rem;color:var(--t3);border-left:2px solid var(--gold);line-height:1.6}
+
+/* ===== 导航辅助按钮 ===== */
+.nav-extras{display:flex;align-items:center;gap:.2rem;margin-left:auto}
+.nav-x{padding:.15rem .35rem;font-size:.9rem;cursor:pointer;border-radius:var(--rad);transition:all .2s;opacity:.5}
+.nav-x:hover{opacity:1;background:rgba(201,168,76,.1)}
+.theme-btn{cursor:pointer}
+
+/* ===== 主题变体 (俄罗斯蓝白主题) ===== */
+body.theme-russian{--bg:#1a1e24;--bg2:#232830;--bg3:#2a3038;--bg4:#333a45;--gold:#8ab4c4;--gold-dim:#5a8a9a;--t1:#e0e4ea;--t2:#b0b8c4;--t3:#7a8090;--brd:#3a4250}
+body.theme-russian .topbar{background:linear-gradient(135deg,#0d1520,#1a2a3a)!important}
+body.theme-russian .hero{background:linear-gradient(135deg,#0d1520 0%,#1a2a3a 50%,#0d1520 100%)!important}
+body.theme-russian .featured-card{background:linear-gradient(135deg,#1a2a3a,#0d1520)!important}
+body.theme-russian .card .cb{background:linear-gradient(135deg,#1a2a4a,#2a3a5a)!important}
+
+/* ===== 朝代专属卡片 ===== */
+.card.dynasty-card .cb{background:linear-gradient(135deg,#3a2a1a,#5a3a2a)!important}
+
+/* ===== 全球通史时间轴 ===== */
+.tl-intro{text-align:center;color:var(--t3);font-size:.8rem;margin-bottom:1.2rem;font-family:'Noto Sans SC',sans-serif}
+.tl-era{margin-bottom:1.5rem}
+.tle-title{font-size:.9rem;font-weight:700;color:var(--gold);margin-bottom:.5rem;padding-bottom:.3rem;border-bottom:1px solid var(--brd);font-family:'Noto Sans SC',sans-serif;letter-spacing:1px}
+.tle-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.tle-single{grid-template-columns:1fr}
+.tle-col-title{font-size:.72rem;font-weight:600;color:var(--t3);margin-bottom:.4rem;padding-left:.2rem;font-family:'Noto Sans SC',sans-serif}
+.tlc-card{background:var(--bg2);border-radius:var(--rad);padding:.5rem .7rem;margin-bottom:.4rem;cursor:pointer;transition:all .2s}
+.tlc-card:hover{background:var(--bg4);transform:translateX(2px)}
+.tlc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.2rem}
+.tlc-badge{font-size:.58rem;padding:.1rem .4rem;border-radius:3px;font-family:'Noto Sans SC',sans-serif;font-weight:600}
+.tlc-era{font-size:.62rem;color:var(--t3);font-family:'Noto Sans SC',sans-serif}
+.tlc-name{font-size:.88rem;font-weight:700;color:var(--t1);margin-bottom:.15rem}
+.tlc-sum{font-size:.7rem;color:var(--t2);line-height:1.4;font-family:'Noto Sans SC',sans-serif}
+.tlc-card .tlc-more{font-size:.6rem;color:var(--gold);margin-top:.2rem;display:inline-block}
+
+@media(max-width:640px){
+  .tle-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -278,9 +314,13 @@ footer .ft-sub{font-size:.7rem;margin-top:.15rem;color:var(--t4)}
     <a data-view="wars">战役</a>
     <a data-view="people">人物</a>
     <a data-view="tech">技术</a>
-    <a data-view="timeline">⏳时间轴</a>
-    <a data-view="techtree">🌳科技树</a>
+    <a data-view="timeline">时间轴</a>
+    <a data-view="topics">专题</a>
   </nav>
+  <div class="nav-extras" id="navExtras">
+    <span class="nav-x" onclick="App.show('techtree')">🌳</span>
+    <span class="nav-x theme-btn" id="themeBtn" onclick="App.toggleTheme()">🎨</span>
+  </div>
 </header>
 
 <main class="main" id="main"></main>
