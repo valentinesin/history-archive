@@ -13,19 +13,13 @@ const App = {
     this.buildIndex();
     this.bindNav();
     this.applyTheme(localStorage.getItem('hist-theme') || 'dark');
-    document.getElementById('themeBtn')?.addEventListener('click', () => {
-      const themes = ['dark', 'russian', 'china', 'frozen'];
-      const cur = localStorage.getItem('hist-theme') || 'dark';
-      const next = themes[(themes.indexOf(cur) + 1) % themes.length];
-      this.applyTheme(next);
-    });
     // 标题连点5次彩蛋
     let clickC = 0;
     document.querySelector('.brand')?.addEventListener('click', () => {
       clickC++;
       if (clickC >= 5) {
         clickC = 0;
-        this.easterEgg('🧊');
+        this.easterEgg('elsa');
       }
     });
     this.show('home');
@@ -37,7 +31,7 @@ const App = {
     el.className = '';
     if (t !== 'dark') el.classList.add('theme-' + t);
     localStorage.setItem('hist-theme', t);
-    const labels = {dark:'🎨 暗金', russian:'🎨 蓝白', china:'🎨 红金'};
+    const labels = {dark:'🎨 暗金', russian:'🎨 蓝白', china:'🎨 红金', frozen:'🎨 冰雪'};
     document.getElementById('themeBtn').textContent = labels[t] || '🎨';
   },
 
@@ -336,8 +330,10 @@ const App = {
     }
     clearTimeout(this._egTimer);
     this._egTimer = setTimeout(() => {
-      card.classList.add('exit');
-      setTimeout(() => card.remove(), 400);
+      if (card.parentNode) {
+        card.classList.add('exit');
+        setTimeout(() => { if (card.parentNode) card.remove(); }, 500);
+      }
     }, 4000);
   },
 
