@@ -436,26 +436,43 @@ const App = {
       { id:'qinHan', region:'china', era:'ancient', color:'#b8483c', year:-221 },
       { id:'threeKingdoms', region:'china', era:'ancient', color:'#2a7a5a', year:184 },
       { id:'suiTang', region:'china', era:'ancient', color:'#c0392b', year:581 },
+      { id:'songLiaoJin', region:'china', era:'ancient', color:'#2a6a9a', year:960 },
       { id:'byzantine', region:'world', era:'ancient', color:'#7a2a4a', year:330 },
       { id:'mesoamerica', region:'world', era:'ancient', color:'#6a5a2a', year:-1200 },
-      // 大航海与文艺复兴（明朝与二者同期，1368-1644）
+      // 大航海与文艺复兴
+      { id:'yuanDynasty', region:'china', era:'earlyModern', color:'#8a6a3a', year:1271 },
       { id:'ming', region:'china', era:'earlyModern', color:'#b8483c', year:1368 },
       { id:'qingDynasty', region:'china', era:'earlyModern', color:'#2a6a4a', year:1644 },
-      // 近代世界
+      { id:'mongolEmpire', region:'world', era:'earlyModern', color:'#8a3a2a', year:1206 },
+      { id:'ottomanEmpire', region:'world', era:'earlyModern', color:'#3a6a5a', year:1299 },
       { id:'renaissance', region:'world', era:'earlyModern', color:'#c9a84c', year:1300 },
       { id:'ageOfDiscovery', region:'world', era:'earlyModern', color:'#2980b9', year:1415 },
-      // 现代（按年代序）
+      { id:'reformation', region:'world', era:'earlyModern', color:'#6a4a3a', year:1517 },
+      { id:'scientificRevolution', region:'world', era:'earlyModern', color:'#4a7a7a', year:1543 },
+      // 现代
+      { id:'americanRevolution', region:'world', era:'modern', color:'#3a3a8a', year:1776 },
+      { id:'frenchRevolution', region:'world', era:'modern', color:'#8a2a2a', year:1789 },
+      { id:'opiumWars', region:'china', era:'modern', color:'#6a4a2a', year:1840 },
+      { id:'americanCivilWar', region:'world', era:'modern', color:'#6a3a3a', year:1861 },
+      { id:'meijiRestoration', region:'world', era:'modern', color:'#c0392b', year:1868 },
+      { id:'napoleonicWars', region:'world', era:'modern', color:'#c0392b', year:1805 },
+      { id:'ww1Western', region:'world', era:'modern', color:'#8a6a4a', year:1914 },
       { id:'worldWarI', region:'world', era:'modern', color:'#8a6a4a', year:1914 },
       { id:'sinoJapaneseWar', region:'china', era:'modern', color:'#b8483c', year:1931 },
       { id:'longMarch', region:'china', era:'modern', color:'#d35400', year:1934 },
-      { id:'napoleonicWars', region:'world', era:'modern', color:'#c0392b', year:1805 },
       { id:'ww2', region:'world', era:'modern', color:'#6a4a8a', year:1939 },
       { id:'easternFront', region:'world', era:'modern', color:'#4a7a95', year:1941 },
       { id:'pacific', region:'world', era:'modern', color:'#2980b9', year:1941 },
+      { id:'koreanWar', region:'world', era:'coldWar', color:'#5a7a5a', year:1950 },
+      { id:'vietnamWar', region:'world', era:'coldWar', color:'#6a8a5a', year:1955 },
+      { id:'middleEastWars', region:'world', era:'coldWar', color:'#8a6a3a', year:1948 },
+      { id:'spaceRace', region:'world', era:'coldWar', color:'#4a5a8a', year:1957 },
+      { id:'africanIndependence', region:'world', era:'coldWar', color:'#6a4a2a', year:1957 },
       { id:'coldWar', region:'world', era:'coldWar', color:'#5a7a5a', year:1947 },
       // 跨时代
       { id:'financialHistory', region:'world', era:'all', color:'#8a7a6a' },
       { id:'hexiCorridor', region:'mix', era:'all', color:'#c88a3a' },
+      { id:'silkRoad', region:'mix', era:'all', color:'#c0392b' },
       { id:'funFacts', region:'mix', era:'all', color:'#6a5a4a' },
     ];
 
