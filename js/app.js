@@ -124,14 +124,14 @@ const App = {
     if (featured) {
       h += `<div class="featured-card card" data-id="stalingrad"><div class="fc-badge">📌 精选</div><div class="fc-body">
         <h2>${featured.name}</h2><div class="fc-meta">${featured.era} · ${featured.dateRange}</div>
-        <div class="fc-brief">${featured.summary ? featured.summary.slice(0, 100) + '…' : ''}</div>
+        <div class="fc-brief">${this.shorten(featured.summary, 120)}</div>
         <div class="fc-tags"><span class="c-tag">${(featured.phases||[]).length} 个阶段</span><span class="c-tag">${(featured.relations?.people||[]).length} 位关键人物</span></div>
       </div></div>`;
     }
     if (ming) {
       h += `<div class="featured-card card" data-id="ming"><div class="fc-badge" style="background:#8b5e3c">🏛 朝代</div><div class="fc-body">
         <h2>${ming.name}</h2><div class="fc-meta">${ming.dateRange}</div>
-        <div class="fc-brief">${ming.summary ? ming.summary.slice(0, 100) + '…' : ''}</div>
+        <div class="fc-brief">${this.shorten(ming.summary, 120)}</div>
         <div class="fc-tags"><span class="c-tag">${(ming.emperorList||[]).length} 位皇帝</span><span class="c-tag">${(ming.timeline||[]).length} 个节点</span></div>
       </div></div>`;
     }
@@ -183,6 +183,14 @@ const App = {
         <div class="cbrief">${e.summary||''}</div>
       </div>
     </div>`;
+  },
+
+  shorten(s, n) {
+    if (!s || s.length <= n) return s || '';
+    // 按最后一个标点或空格截断
+    const cut = s.slice(0, n);
+    const last = Math.max(cut.lastIndexOf('。'), cut.lastIndexOf('，'), cut.lastIndexOf('. '), cut.lastIndexOf(' '));
+    return (last > n/2 ? cut.slice(0, last + 1) : cut) + '…';
   },
 
   bindCards() {
