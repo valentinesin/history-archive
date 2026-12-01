@@ -76,6 +76,27 @@ const App = {
     this.applyTheme(next);
   },
 
+  search(q) {
+    clearTimeout(this._searchTimer);
+    if (!q || q.length < 1) { document.getElementById('searchResults')?.remove(); return; }
+    this._searchTimer = setTimeout(() => {
+      const ql = q.toLowerCase();
+      const results = Object.values(this.db).filter(e =>
+        e.name.toLowerCase().includes(ql) ||
+        (e.nameEn || '').toLowerCase().includes(ql) ||
+        (e.summary || '').toLowerCase().includes(ql)
+      ).slice(0, 12);
+      let old = document.getElementById('searchResults');
+      if (old) old.remove();
+      if (!results.length) return;
+      let div = document.createElement('div');
+      div.id = 'searchResults';
+      div.className = 'sr-panel';
+      div.innerHTML = results.map(r => `<div class="sr-item" onclick="App.show('entity','${r.id}')">${r.type === 'war' ? '⚔' : r.type === 'person' ? '🧑' : r.type === 'tech' ? '🔧' : '📋'}<span class="sr-name">${r.name}</span><span class="sr-type">${r.type}</span></div>`).join('');
+      document.getElementById('navExtras')?.after(div);
+    }, 200);
+  },
+
   show(view, id) {
     const el = document.getElementById('main');
     el.style.opacity = '0';

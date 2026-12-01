@@ -286,7 +286,14 @@ body.theme-china .card .cb{background:linear-gradient(135deg,#2a1410,#3a1a14)!im
 .cmd-remark{margin-top:.4rem;padding:.4rem .6rem;background:rgba(0,0,0,.2);border-radius:4px;font-size:.75rem;color:var(--t3);border-left:2px solid var(--gold);line-height:1.6}
 
 /* ===== 导航辅助按钮 ===== */
-.nav-extras{display:flex;align-items:center;gap:.2rem;margin-left:auto}
+.nav-extras{display:flex;align-items:center;gap:.2rem;margin-left:auto;flex-shrink:0}
+.search-input{width:80px;padding:.2rem .4rem;font-size:.72rem;border:1px solid var(--brd);border-radius:var(--rad);background:var(--bg3);color:var(--t1);outline:none;transition:all .2s;font-family:inherit}
+.search-input:focus{width:140px;border-color:var(--gold)}
+.sr-panel{position:fixed;top:44px;right:1rem;width:240px;max-height:360px;overflow-y:auto;background:var(--bg3);border:1px solid var(--brd);border-radius:var(--rad);z-index:999;padding:.3rem}
+.sr-item{display:flex;align-items:center;gap:.4rem;padding:.35rem .5rem;cursor:pointer;border-radius:4px;transition:background .15s;font-size:.75rem}
+.sr-item:hover{background:var(--bg4)}
+.sr-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t1)}
+.sr-type{font-size:.62rem;color:var(--t4);font-family:'Noto Sans SC',sans-serif}
 .nav-x{padding:.15rem .35rem;font-size:.9rem;cursor:pointer;border-radius:var(--rad);transition:all .2s;opacity:.5}
 .nav-x:hover{opacity:1;background:rgba(201,168,76,.1)}
 .theme-btn{cursor:pointer;font-size:.72rem;padding:.2rem .4rem;min-width:60px;text-align:center}
@@ -349,6 +356,7 @@ body.theme-russian .card .cb{background:linear-gradient(135deg,#1a2a4a,#2a3a5a)!
     <a data-view="topics">专题</a>
   </nav>
   <div class="nav-extras" id="navExtras">
+    <input type="text" id="searchBox" class="search-input" placeholder="搜索…" oninput="App.search(this.value)">
     <span class="nav-x" onclick="App.show('techtree')">🌳</span>
     <span class="nav-x theme-btn" id="themeBtn" onclick="App.toggleTheme()">🎨</span>
   </div>
