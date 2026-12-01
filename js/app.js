@@ -22,6 +22,11 @@ const App = {
         this.easterEgg('elsa');
       }
     });
+    // 点击页面消除所有彩蛋
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('.eg-card, .eg-btn, #searchBox')) return;
+      this._clearAllEggs();
+    });
     this.show('home');
     document.getElementById('loader')?.classList.add('hidden');
   },
@@ -329,12 +334,27 @@ const App = {
       }
     }
     clearTimeout(this._egTimer);
-    this._egTimer = setTimeout(() => {
+    // 标记本张卡片的定时器，互不干扰
+    const timerId = setTimeout(() => {
       if (card.parentNode) {
-        card.classList.add('exit');
+        card.style.transition = 'opacity .4s, transform .4s';
+        card.style.opacity = '0';
+        card.style.transform = 'scale(0.8) translateY(20px)';
         setTimeout(() => { if (card.parentNode) card.remove(); }, 500);
       }
     }, 4000);
+    // 卡片上存timerId，点页面任一位置也清除所有彩蛋
+    card.dataset.timer = timerId;
+  },
+
+  // 点击页面清除彩蛋
+  _clearAllEggs() {
+    document.querySelectorAll('.eg-card').forEach(c => {
+      c.style.transition = 'opacity .3s, transform .3s';
+      c.style.opacity = '0';
+      c.style.transform = 'scale(0.5)';
+      setTimeout(() => { if (c.parentNode) c.remove(); }, 400);
+    });
   },
 
   search(q) {
